@@ -183,6 +183,9 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .bdmore{cursor:pointer;color:var(--main);font-weight:600;margin-top:12px;min-height:44px;display:flex;align-items:center}
 .bdgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bdc{background:#1f2a10;border:1px solid #3d5a12;border-radius:14px;padding:10px}.bdc i{font-style:normal;font-size:24px}.bdc b{display:block;font-size:15px;margin-top:2px}.bdc small{color:var(--mute);font-size:12px}.bdc.off{background:transparent;border-color:var(--line);opacity:.65}
 .bpop{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:90;padding:24px}.bpopin{background:var(--card);border:2px solid var(--main);border-radius:26px;padding:26px 22px;text-align:center;max-width:340px;width:100%;animation:bpop .5s cubic-bezier(.2,1.6,.4,1)}.bpopic{font-size:72px;line-height:1.1}@keyframes bpop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.tip{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.tip:first-child{border-top:0;padding-top:4px}.tic{flex:0 0 34px;text-align:center;font-size:26px;line-height:1.2}.tip>div{min-width:0;flex:1}.tip b{display:block;font-size:17px;margin-bottom:4px}.tip p{margin:0;font-size:15px;line-height:1.45}.tip small{display:block;color:var(--mute);font-size:12px;margin-top:6px}
+.linkb{background:none;border:0;color:var(--mute);text-decoration:underline;padding:8px 0 0;min-height:32px;font-size:13px}
+.tool{margin-top:12px;background:#1f2a10;border:1px solid #3d5a12;border-radius:14px;padding:12px 14px}.tool b{color:var(--main);font-size:15px}.tool p{margin:6px 0 0;font-size:15px;line-height:1.45}
 .wkhero{text-align:center;margin:4px 0 14px}.wkhero .num{font-size:48px;color:var(--main);display:block;line-height:1.1}.wkhero small{color:var(--mute);font-size:14px}
 .chip{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:600;background:var(--soft);color:var(--main)}
 .budget{background:var(--soft);border:1px solid #3a4614;border-radius:16px;padding:14px;margin-top:14px}
@@ -213,6 +216,13 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
     <div class="items" id="hMeals"></div>
     <button type="button" class="cta" style="margin-top:14px" data-go="day">Saisir ma journée</button>
     <button type="button" id="goThoughts" style="margin-top:8px;width:100%;min-height:48px">Écrire mes pensées du jour</button>
+  </div>
+  <div class="card coach" id="hCoach">
+    <h2 style="margin:0 0 4px">Mon coach</h2>
+    <p class="hint" style="margin:0 0 10px">Ce que tes notes des 4 dernières semaines montrent, et ce que la science conseille.</p>
+    <div id="coachTop"></div>
+    <details id="coachMoreBox"><summary class="bdmore">Tous les conseils</summary><div id="coachMore"></div></details>
+    <details><summary class="bdmore">Comprendre mon corps</summary><div id="coachLearn"></div></details>
   </div>
   <div class="card" id="hBadges">
     <div class="bdtop"><div class="streak"><span class="fl">🔥</span><span><b id="bStreak">0</b><small id="bStreakL">jour d'affilée</small></span></div><div class="streak"><span class="fl">🏅</span><span><b id="bCount">0</b><small id="bCountL">badges</small></span></div></div>
@@ -352,6 +362,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
       <input id="fIn" type="hidden">
       <p class="zone">3 · Pourquoi j'ai mangé</p>
       <div class="chips" id="whyChips"></div>
+      <div id="whyTool"></div>
     </div>
   </details>
 
@@ -597,9 +608,9 @@ const r1=n=>Math.round(n*10)/10,r2=n=>Math.round(n*100)/100;
 const mondayOf=s=>{const d=parse(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
 
 /* activités : MET (dépense par rapport au repos) */
-const ACT=[['Marche',3.5],['Marche rapide',4.8],['Course à pied',9],['Vélo',7],['Natation',7],['Musculation',5],['Fitness / cardio',6.5],['HIIT',8],['Danse',5.5],['Football',7],['Yoga / étirements',2.5],['Ménage / jardinage',3.5],['Autre',5]];
+const ACT=[['Marche',3.5],['Marche rapide',4.8],['Course à pied',9],['Vélo',7],['Natation',7],['Musculation',5],['Renforcement (poids du corps)',4],['Fitness / cardio',6.5],['HIIT',8],['Danse',5.5],['Football',7],['Yoga / étirements',2.5],['Ménage / jardinage',3.5],['Autre',5]];
 const METS=Object.fromEntries(ACT);
-const WHY=['Faim','Envie','Stress','Ennui','Fatigue','Repas entre amis'];
+const WHY=['Faim','Envie','Stress','Ennui','Fatigue','Tristesse','Repas entre amis','Perte de contrôle'];
 
 let entries={},profile={};
 let form={items:{},why:[],water:0,energy:0,mood:0,sessions:[],photoId:null,photoData:null,int:1};
@@ -744,6 +755,92 @@ function renderWeek(){
   $('weekMsg').innerHTML=`<b style="color:var(--main)">${cur?'Pour finir la semaine':'Pour la semaine suivante'} :</b> `+esc(weekTip(k,prev));
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-wk]');if(!b)return;wkOff=Math.min(0,wkOff+Number(b.dataset.wk));renderWeek()});
+/* =========== MON COACH : conseils tirés des études (HAS, TCC-E, NWCR, S-LiTE, Look AHEAD…) =========== */
+const WHY_TOOL={
+  'Stress':['Outil anti-stress, 2 minutes','Le stress fait monter le cortisol et l\'envie de sucré. Avant de manger : inspire 4 secondes, expire 6 secondes, 10 fois. Ou marche 10 minutes. Si tu as encore faim après, mange sans culpabiliser.'],
+  'Envie':['Surfer sur l\'envie','Une envie monte, atteint un pic, puis redescend en 10 à 20 minutes, comme une vague. Bois un verre d\'eau, attends 10 minutes, puis décide. Si tu manges, mange assis, lentement, en savourant.'],
+  'Ennui':['Occuper les mains','L\'ennui pousse à grignoter. Garde une liste de 3 choses à faire avec les mains : ranger un tiroir, appeler quelqu\'un, sortir marcher. Essaie-en une avant d\'ouvrir le frigo.'],
+  'Fatigue':['Fatigue = faim','Le manque de sommeil augmente l\'hormone de la faim. Ce soir, vise 30 minutes de sommeil en plus et pose ton téléphone 30 minutes avant de dormir.'],
+  'Tristesse':['Être doux avec toi','Manger pour se consoler est humain. Écris dans tes pensées ce que tu ressens, ou appelle quelqu\'un. Si la tristesse dure plus de 2 semaines, parles-en à ton médecin : moral et poids se soignent mieux ensemble.'],
+  'Perte de contrôle':['Ce n\'est pas un manque de volonté','Ça arrive souvent après une période trop stricte ou une émotion forte. Ne saute pas le prochain repas pour compenser : c\'est ce qui relance le cycle. Reprends simplement ton rythme de 3 repas. Si cela se répète, parles-en à ton médecin.']
+};
+function coachData(){
+  const L=sorted(),from=addDays(today(),-27),win=L.filter(e=>e.date>=from),last7=L.filter(e=>e.date>=addDays(today(),-6));
+  const why={};win.forEach(e=>(e.why||[]).forEach(x=>why[x]=(why[x]||0)+1));
+  return {L,win,last7,why};
+}
+function coachInsights(){
+  const {L,win,last7,why}=coachData(),out=[],w=lastW(),sw=smoothW(),add=(prio,ic,title,text,src)=>out.push({prio,ic,title,text,src});
+  if(!L.length)return [{prio:1,ic:'👋',title:'Bienvenue',text:'Note ton poids, tes repas et ce que tu ressens pendant quelques jours : ton coach pourra alors te donner des conseils faits pour toi.',src:''}];
+  const tAt=d=>{const o=[...sw].reverse().find(x=>x.date<=d);return o?o.t:null};
+  const tNow=sw.length?sw[sw.length-1].t:null,t14=tAt(addDays(today(),-14)),t21=tAt(addDays(today(),-21));
+  /* 1. sécurité : perte trop rapide */
+  if(tNow&&t14&&sw.length>=3){const wk=(t14-tNow)/2;if(wk>Math.max(1,tNow*0.01))add(100,'⚠️','Tu perds très vite',`Ta tendance baisse d'environ ${nf(wk)} kg par semaine. Au-delà de 1 % de ton poids par semaine, le corps perd aussi du muscle et le risque de calculs biliaires augmente. Mange jusqu'à ton objectif du jour, ne descends pas en dessous.`,'HAS, études sur la perte rapide')}
+  /* 2. restriction */
+  const under=last7.filter(e=>e.kcalIn&&e.kcalIn<floorK(e.weight||w)*0.85).length;
+  if(under>=3)add(95,'🍽️','Tu manges trop peu',`${under} jours cette semaine sous ${nf(Math.round(floorK(w)*0.85/10)*10,0)} kcal. Trop se priver relance la faim, le grignotage et les craquages : c'est le premier piège des régimes. Ajoute un féculent complet, un laitage ou un fruit.`,'Thérapie TCC-E, recommandations HAS');
+  /* 3. perte de contrôle */
+  const lc=why['Perte de contrôle']||0;
+  if(lc>=2)add(98,'🤝','Les pertes de contrôle',`Tu as noté ${lc} pertes de contrôle en 4 semaines. Ça touche environ 1 personne sur 4 en forte obésité, et ce n'est pas un manque de volonté. Une thérapie spécialisée (TCC) arrête les crises chez environ 1 personne sur 2. La HAS recommande d'en parler à son médecin : c'est une vraie piste, pas un échec.`,'HAS, TCC-E (Fairburn)');
+  else if(lc===1)add(60,'🤝','Une perte de contrôle',WHY_TOOL['Perte de contrôle'][1],'TCC-E');
+  /* 4. lendemain d'excès : pas de compensation */
+  const y=entries[addDays(today(),-1)]||entries[today()];
+  if(y&&y.kcalIn){const t=eatTarget(y,y.weight||w);if(t&&y.kcalIn>t+700)add(80,'💚','Une journée au-dessus, et alors ?',`Une journée à ${nf(y.kcalIn,0)} kcal ne change presque rien à ta tendance. Le vrai risque, c'est de vouloir compenser en sautant des repas : ça relance le cycle. Reprends simplement tes 3 repas.`,'TCC-E, autocompassion')}
+  /* 5. régularité des repas */
+  const meals=last7.filter(e=>Object.values(e.items||{}).some(a=>a.length));
+  const noBk=meals.filter(e=>!(e.items?.Matin||[]).length).length;
+  if(meals.length>=4&&noBk>=Math.ceil(meals.length/2))add(70,'☕','Le petit-déjeuner',`Pas de petit-déj noté ${noBk} jours sur ${meals.length}. 8 personnes sur 10 qui gardent leur poids perdu prennent un petit-déjeuner chaque jour, et des repas réguliers calment la faim de fin de journée.`,'Registre NWCR, TCC-E');
+  /* 6. émotions */
+  const emo=['Stress','Envie','Ennui','Fatigue','Tristesse'].map(k=>[k,why[k]||0]).sort((a,b)=>b[1]-a[1]);
+  const emoTot=emo.reduce((a,x)=>a+x[1],0);
+  if(emo[0][1]>=3)add(75,'🧠','Ton déclencheur n°1 : '+emo[0][0].toLowerCase(),`Tu as mangé ${emo[0][1]} fois par ${emo[0][0].toLowerCase()} en 4 semaines. `+WHY_TOOL[emo[0][0]][1],'Pleine conscience (MB-EAT), TCD');
+  if(emoTot>=6&&(why['Faim']||0)<emoTot/2)add(65,'🔎','Faim du corps ou faim de la tête ?',`${emoTot} fois sur 4 semaines, tu as mangé pour une émotion plutôt que par faim. Avant de manger, demande-toi : « Est-ce que je mangerais une pomme, là ? » Si non, c'est souvent la tête qui a faim.`,'Alimentation intuitive');
+  /* 7. moral */
+  const lowMood=win.filter(e=>e.mood&&e.mood<=2).length;
+  if(lowMood>=5)add(85,'🫶','Ton moral',`Ton humeur a été basse ${lowMood} jours ces 4 dernières semaines. Le poids et le moral s'influencent dans les deux sens : les soigner ensemble marche mieux. En parler à ton médecin ou à un psychologue, c'est prendre soin de ton objectif.`,'Étude RAINBOW (JAMA 2019)');
+  /* 8. muscles */
+  const st14=L.filter(e=>e.date>=addDays(today(),-13)).flatMap(sessOf).filter(s=>/Musculation|Renforcement/.test(s.type)).length;
+  if(win.length>=7&&st14<2)add(68,'💪','Garde tes muscles',`Quand on maigrit, on perd aussi du muscle, ce qui ralentit le métabolisme. 2 séances de renforcement par semaine (squats sur une chaise, pompes contre un mur, 20 minutes) font perdre 2 fois moins de muscle et aident à ne pas reprendre.`,'Essai S-LiTE (NEJM 2021)');
+  /* 9. bouger */
+  const stp=last7.map(e=>e.steps).filter(Boolean),avgS=stp.length?stp.reduce((a,b)=>a+b)/stp.length:null;
+  if(avgS!=null&&avgS<5000)add(55,'👟','Bouger un peu plus',`${nf(avgS,0)} pas par jour en moyenne. Ajoute 10 minutes de marche après le déjeuner et le dîner : c'est environ 2 000 pas de plus, et ça aide la glycémie.`,'Look AHEAD, NWCR');
+  /* 10. sommeil */
+  const sl=last7.map(e=>e.sleep).filter(Boolean),avgSl=sl.length>=3?sl.reduce((a,b)=>a+b)/sl.length:null;
+  if(avgSl!=null&&avgSl<6.5)add(58,'😴','Le sommeil',`${nf(avgSl)} h par nuit en moyenne. Dormir moins de 7 h augmente la faim et le stress. Essaie de te coucher 30 minutes plus tôt cette semaine.`,'Axe du stress (cortisol)');
+  /* 11. pesée régulière */
+  const lastWd=[...L].reverse().find(e=>e.weight);
+  if(lastWd&&diffDays(lastWd.date,today())>=8)add(62,'⚖️','Une pesée par semaine',`Ta dernière pesée date du ${fmtD(lastWd.date)}. 3 personnes sur 4 qui gardent leur poids perdu se pèsent au moins une fois par semaine : c'est un repère, pas un jugement.`,'Registre NWCR');
+  /* 12. week-end */
+  const ki=win.filter(e=>e.kcalIn),we=ki.filter(e=>[0,6].includes(parse(e.date).getDay())),wd=ki.filter(e=>![0,6].includes(parse(e.date).getDay()));
+  if(we.length>=2&&wd.length>=4){const a=we.reduce((s,e)=>s+e.kcalIn,0)/we.length,b=wd.reduce((s,e)=>s+e.kcalIn,0)/wd.length;if(a-b>400)add(57,'📅','Le week-end',`Le week-end, tu manges environ ${nf(a-b,0)} kcal de plus par jour qu'en semaine. Ceux qui réussissent à garder leur poids mangent à peu près pareil 7 jours sur 7. Prévois tes repas du samedi à l'avance.`,'Registre NWCR')}
+  /* 13. palier */
+  if(tNow&&t21&&sw.filter(o=>o.date>=addDays(today(),-21)).length>=3&&t21-tNow<0.3&&w>profile.goal)add(66,'🧱','Un palier, c\'est normal',`Ta tendance bouge peu depuis 3 semaines. Quand on maigrit, le corps se défend : le métabolisme ralentit et la faim augmente. Ce n'est pas un échec. Garde tes habitudes, ajoute du renforcement musculaire, et vérifie que tu notes bien tout.`,'NEJM 2011, Obesity 2016');
+  /* 14. reprise */
+  if(tNow&&t14&&tNow-t14>1)add(72,'🔄','Ta tendance remonte',`+${nf(tNow-t14)} kg en 2 semaines. Pas de panique ni de régime strict : c'est la privation qui fait rebondir. Regarde ce qui t'a fait manger ces jours-là, et reprends un rythme de 3 repas.`,'Autocompassion, TCC-E');
+  /* 15. parcours de soins */
+  const bm=bmiOf(w);
+  if(bm&&bm>=35&&!profile.hideCare)add(bm>=40?50:40,'🏥','Un accompagnement existe',`Avec un IMC de ${nf(bm)}, la HAS recommande un suivi par une équipe spécialisée (médecin, diététicien, psychologue, activité physique), par exemple dans un Centre spécialisé de l'obésité. Depuis le 15 juin 2026, certains traitements peuvent être remboursés sous conditions, sur décision d'un médecin spécialiste. Parles-en à ton médecin traitant.`,'HAS 2024, Assurance maladie');
+  if(!out.filter(x=>x.prio>=55).length)add(45,'🌟','Tu es sur la bonne voie','Rien d\'inquiétant dans tes notes. Continue : repas réguliers, une pesée par semaine, bouger chaque jour et noter ce que tu ressens.','NWCR, Look AHEAD');
+  return out.sort((a,b)=>b.prio-a.prio);
+}
+const LEARN=[
+  ['Ton corps défend son poids','Après une perte de poids, les hormones de la faim restent plus fortes pendant au moins un an et le métabolisme ralentit. C\'est de la biologie, pas un manque de volonté. C\'est pour ça qu\'il faut viser des habitudes durables plutôt qu\'un régime.'],
+  ['Pourquoi les régimes stricts échouent','Se priver fortement augmente la faim, les envies et le risque de crises. Un cadre souple (3 repas, des collations prévues, aucun aliment interdit) marche mieux sur la durée.'],
+  ['Le muscle, ton allié','Le muscle brûle de l\'énergie même au repos. Le renforcement musculaire 2 fois par semaine et assez de protéines (viande, poisson, œufs, laitages, légumineuses à chaque repas) protègent ton métabolisme.'],
+  ['Stress, sommeil et faim','Le stress chronique et le manque de sommeil font monter le cortisol et la faim, et stockent la graisse sur le ventre. Dormir et se détendre font partie du traitement.'],
+  ['Les émotions et la nourriture','Manger pour se calmer est très fréquent. Repérer l\'émotion (stress, ennui, tristesse) et avoir un autre outil sous la main (respirer, marcher, appeler quelqu\'un) réduit les craquages.'],
+  ['Le regard des autres','Les remarques sur le poids augmentent le stress et l\'envie de manger : elles n\'aident jamais. Tu as le droit de t\'en protéger et d\'être bienveillant avec toi-même.'],
+  ['Les traitements médicaux','Des médicaments récents aident beaucoup en cas de forte obésité, mais le poids revient souvent quand on les arrête. Ils se décident avec un médecin, et les habitudes (alimentation, muscles, sommeil) restent indispensables.']
+];
+function renderCoach(){
+  const I=coachInsights(),card=x=>`<div class="tip"><span class="tic">${x.ic}</span><div><b>${esc(x.title)}</b><p>${esc(x.text)}</p>${x.src?`<small>Basé sur : ${esc(x.src)}</small>`:''}${x.title==='Un accompagnement existe'?'<button type="button" class="linkb" id="hideCare">Ne plus afficher</button>':''}</div></div>`;
+  $('coachTop').innerHTML=I.slice(0,2).map(card).join('');
+  $('coachMore').innerHTML=I.length>2?I.slice(2).map(card).join(''):'<p class="hint">Pas d\'autre conseil pour l\'instant.</p>';
+  $('coachMoreBox').classList.toggle('hidden',I.length<=2);
+  $('coachLearn').innerHTML=LEARN.map(([t,x])=>`<div class="tip"><span class="tic">📘</span><div><b>${esc(t)}</b><p>${esc(x)}</p></div></div>`).join('')+'<p class="hint">Ces conseils ne remplacent pas un avis médical.</p>';
+}
+document.addEventListener('click',e=>{if(e.target.id==='hideCare'){profile.hideCare=1;saveProfile().catch(()=>{});renderCoach()}});
+
 /* =========== BADGES ET SÉRIES =========== */
 function bestStreak(){const ds=sorted().map(e=>e.date);let best=0,n=0,prev=null;for(const d of ds){n=prev&&addDays(prev,1)===d?n+1:1;best=Math.max(best,n);prev=d}return best}
 function badgeDefs(){
@@ -884,6 +981,7 @@ async function setupNext(){
 /* =========== ACCUEIL =========== */
 function renderHome(){
   try{renderBadges()}catch(e){}
+  try{renderCoach()}catch(e){console.error(e)}
   {const r=recOfDay(),el=$('hRec');if(r)el.innerHTML=`<p class="rlab" style="margin-top:0">Idée de saison du jour</p><div class="rday"><span><b>${esc(r.n)}</b><small class="hint">${r.k} kcal la portion · ${esc(r.t)}</small></span><button type="button" id="recDayGo" style="min-height:44px;white-space:nowrap">Voir</button></div>`;else el.classList.add('hidden')}
   $('today').textContent=fmtDay(today()).replace(/^./,c=>c.toUpperCase());
   const w=lastW(),g=profile.goal,s=profile.base?.weight||profile.startWeight||w;
@@ -935,6 +1033,7 @@ function buildButtons(){
 }
 function paintForm(){
   document.querySelectorAll('#whyChips button').forEach(b=>b.setAttribute('aria-pressed',form.why.includes(b.dataset.why)));
+  {const k=[...form.why].reverse().find(w=>WHY_TOOL[w]);$('whyTool').innerHTML=k?`<div class="tool"><b>${esc(WHY_TOOL[k][0])}</b><p>${esc(WHY_TOOL[k][1])}</p></div>`:''}
   for(const k of ['energy','mood'])$(k).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.v)===form[k]));
   $('aInt').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.v)===form.int));
   $('wVal').textContent=form.water;
@@ -1619,7 +1718,7 @@ async function cloudStart(){
 }
 
 /* =========== MISE À JOUR DE L'APPLI =========== */
-const APP_VERSION='2026-12-20ze';
+const APP_VERSION='2026-12-20zf';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){const bar=document.createElement('button');bar.type='button';bar.textContent='Nouvelle version disponible : toucher pour mettre à jour';
