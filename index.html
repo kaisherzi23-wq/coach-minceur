@@ -363,6 +363,8 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
     <div id="scanBox" class="hidden" style="margin-top:12px">
       <div id="scanCam" style="width:100%;border-radius:14px;overflow:hidden;background:#000;min-height:220px"></div>
       <p class="hint" id="scanMsg">Vise le code-barres du produit, bien à plat et éclairé.</p>
+      <button type="button" class="cta" id="scanNow" style="min-height:48px;margin-bottom:8px">Lire le code maintenant</button>
+      <div id="scanTmp" class="hidden"></div>
       <div class="g2"><button type="button" id="scanStop">Annuler</button><label for="scanFile" style="display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:14px;margin:0;color:var(--ink);font-weight:600;cursor:pointer">Prendre une photo</label></div>
       <input id="scanFile" type="file" accept="image/*" capture="environment" class="hidden">
       <div class="g2" style="margin-top:10px;grid-template-columns:minmax(0,1fr) auto"><input id="scanCode" inputmode="numeric" placeholder="ou tape le code (13 chiffres)" maxlength="14"><button type="button" id="scanGo">OK</button></div>
@@ -903,6 +905,16 @@ $('scanBtn').addEventListener('click',async()=>{
     $('scanMsg').textContent='Tiens le téléphone à 15-20 cm, code-barres à l\'horizontale, bien éclairé. Si rien ne se passe après quelques secondes, utilise « Prendre une photo ».';
   }catch(e){$('scanMsg').textContent='Caméra indisponible. Autorise la caméra pour Safari, ou utilise « Prendre une photo ».'}
 });
+/* capture l'image de la caméra en pleine qualité et la décode, comme une photo */
+$('scanNow').addEventListener('click',async()=>{
+  const v=document.querySelector('#scanCam video');if(!v||!v.videoWidth){$('scanMsg').textContent='La caméra n\'est pas prête. Utilise « Prendre une photo ».';return}
+  $('scanMsg').textContent='Lecture…';
+  try{const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.95)),file=new File([blob],'code.jpg',{type:'image/jpeg'});
+    const q=new Html5Qrcode('scanTmp',{formatsToSupport:FMTS(),verbose:false});const txt=await q.scanFile(file,false);try{q.clear()}catch(e){}
+    lookupCode(txt);
+  }catch(e){$('scanMsg').textContent='Code pas encore lisible : rapproche-toi un peu (15 cm), évite les reflets et réessaie. Sinon, « Prendre une photo ».'}
+});
 $('scanStop').addEventListener('click',async()=>{await stopScan();$('scanBox').classList.add('hidden');showList()});
 $('scanGo').addEventListener('click',()=>lookupCode($('scanCode').value));
 $('scanFile').addEventListener('change',async()=>{const f=$('scanFile').files[0];if(!f)return;$('scanMsg').textContent='Lecture de la photo…';
@@ -1350,7 +1362,7 @@ async function cloudStart(){
 }
 
 /* =========== MISE À JOUR DE L'APPLI =========== */
-const APP_VERSION='2026-12-20q';
+const APP_VERSION='2026-12-20r';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){const bar=document.createElement('button');bar.type='button';bar.textContent='Nouvelle version disponible : toucher pour mettre à jour';
