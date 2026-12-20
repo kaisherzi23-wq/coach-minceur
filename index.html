@@ -177,6 +177,8 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .rbody{padding:0 16px 16px}.rbody ul,.rbody ol{margin:0 0 6px;padding-left:20px;font-size:15px;line-height:1.5}.radd{display:grid;gap:8px;margin-top:12px}.radd .cta{min-height:44px}
 .rday{display:flex;justify-content:space-between;align-items:center;gap:12px}.rday b{font-size:18px;display:block}
 .trendl{margin:10px 0 0;font-size:15px;color:var(--mute)}.trendl b{color:var(--ink,#fff)}.trendl b.up{color:var(--main)}.trendl b.dn{color:#ff8a8a}
+.ar{font-style:normal;font-size:.7em}.ar.up{color:var(--main)}.ar.dn{color:#ff8a8a}
+.wkhero{text-align:center;margin:4px 0 14px}.wkhero .num{font-size:48px;color:var(--main);display:block;line-height:1.1}.wkhero small{color:var(--mute);font-size:14px}
 .chip{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:600;background:var(--soft);color:var(--main)}
 .budget{background:var(--soft);border:1px solid #3a4614;border-radius:16px;padding:14px;margin-top:14px}
 .budget .num{font-size:40px;color:var(--main);font-weight:800}
@@ -221,8 +223,10 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   </div>
 
   <div class="card">
-    <h2>Ma semaine</h2>
+    <div class="mhead"><button type="button" data-wk="-1" aria-label="Semaine précédente">‹</button><h2 style="margin:0;text-align:center;font-size:22px">Mon bilan<small id="wkWhen" style="display:block;font-family:Inter,system-ui,sans-serif;font-size:14px;font-weight:500;color:var(--mute);text-transform:none;margin-top:2px"></small></h2><button type="button" data-wk="1" aria-label="Semaine suivante" id="wkNext">›</button></div>
+    <div id="wkHero"></div>
     <div class="tiles" id="weekOut"></div>
+    <div id="wkMore"></div>
     <p id="weekMsg" style="margin:14px 0 0"></p>
   </div>
 </section>
@@ -684,6 +688,51 @@ function weekStats(){
   return {days:list.length,sport:ss.reduce((a,s)=>a+s.min,0),sessions:ss.length,steps:avg('steps'),sleep:avg('sleep'),water:avg('water'),why,
     kcal:list.length?list.reduce((a,e)=>a+burn(e,e.weight).total,0)/list.length:null};
 }
+/* =========== BILAN DE LA SEMAINE (lundi → dimanche) =========== */
+const monOf=d=>addDays(d,-((parse(d).getDay()+6)%7));
+let wkOff=0;
+function weekRep(mon){
+  const sun=addDays(mon,6),end=sun<today()?sun:today(),list=sorted().filter(e=>e.date>=mon&&e.date<=end);
+  const sw=smoothW(),before=[...sw].reverse().find(o=>o.date<mon),last=[...sw].reverse().find(o=>o.date<=end&&o.date>=mon);
+  const ss=list.flatMap(sessOf),why={};list.forEach(e=>(e.why||[]).forEach(x=>why[x]=(why[x]||0)+1));
+  const st=list.map(e=>e.steps).filter(Boolean),eat=list.filter(e=>e.kcalIn);
+  const inK=eat.filter(e=>{const t=eatTarget(e,e.weight||lastW());return t!=null&&e.kcalIn<=t+50}).length;
+  const sl=list.map(e=>e.sleep).filter(Boolean);
+  return {mon,sun,end,days:list.length,span:diffDays(mon,end)+1,
+    dW:before&&last?last.t-before.t:null,tEnd:last?.t??null,
+    steps:st.length?st.reduce((a,b)=>a+b)/st.length:null,sport:ss.reduce((a,s)=>a+s.min,0),sessions:ss.length,
+    eatDays:eat.length,inK,sleep:sl.length?sl.reduce((a,b)=>a+b)/sl.length:null,
+    wins:list.filter(e=>e.win).map(e=>({d:e.date,t:e.win})),why:Object.entries(why).sort((a,b)=>b[1]-a[1])};
+}
+function weekTip(k,prev){
+  const sg=profile.stepsGoal||8000,emo=['Envie','Stress','Ennui','Fatigue'].reduce((a,x)=>a+(k.why.find(w=>w[0]===x)?.[1]||0),0);
+  if(k.days<4)return 'Note au moins une chose chaque jour, même juste ton poids ou tes pas : c\'est ce qui fait le plus de différence au début.';
+  if(emo>=3)return `Tu as mangé ${emo} fois sans vraie faim. Avant de grignoter, attends 10 minutes, bois un verre d'eau ou écris ce que tu ressens.`;
+  if(k.eatDays>=3&&k.inK<k.eatDays*0.6)return `Tu es resté dans tes calories ${k.inK} jours sur ${k.eatDays}. Choisis cette semaine des recettes marquées « ça passe » pour le dîner.`;
+  if(k.steps!=null&&k.steps<sg)return `Tu as fait ${nf(k.steps,0)} pas par jour. Ajoute une marche de 10 minutes après le déjeuner : environ 1 000 pas de plus.`;
+  if(k.sport<150)return `${k.sport} minutes de sport cette semaine. Vise 150 : par exemple 3 marches rapides de 50 minutes.`;
+  if(k.sleep!=null&&k.sleep<7)return `Tu as dormi ${nf(k.sleep)} h en moyenne. Le manque de sommeil donne faim : essaie de te coucher 30 minutes plus tôt.`;
+  return 'Très belle semaine. Garde exactement le même rythme, tu es sur la bonne voie.';
+}
+function renderWeek(){
+  const mon=addDays(monOf(today()),7*wkOff),k=weekRep(mon),prev=weekRep(addDays(mon,-7)),sg=profile.stepsGoal||8000,cur=wkOff===0;
+  $('wkWhen').textContent=(cur?'Cette semaine · ':'')+'du '+fmtD(mon)+' au '+fmtD(k.sun);
+  $('wkNext').disabled=cur;$('wkNext').style.opacity=cur?.3:1;
+  const d=k.dW;
+  $('wkHero').innerHTML=`<div class="wkhero"><span class="num">${d==null?'—':(d<=-0.05?'−':d>=0.05?'+':'')+nf(Math.abs(d))+' kg'}</span><small>${d==null?'il faut 2 pesées pour voir l\'évolution':d<=-0.05?'de tendance '+(cur?'depuis lundi':'sur la semaine'):d>=0.05?'de tendance : ça arrive, la semaine prochaine compte':'tendance stable'}</small></div>`;
+  const arrow=(a,b)=>a==null||b==null||Math.abs(a-b)<1?'':a>b?' <i class="ar up">▲</i>':' <i class="ar dn">▼</i>';
+  const T=[[esc(`${k.days}/${k.span}`),'jours notés'],
+    [k.steps==null?'—':esc(nf(k.steps,0))+arrow(k.steps,prev.steps),'pas par jour · objectif '+nf(sg,0)],
+    [esc(k.sport+' min')+arrow(k.sport,prev.sport),'de sport · objectif 150'],
+    [k.eatDays?esc(`${k.inK}/${k.eatDays}`):'—','jours dans mes calories']];
+  $('weekOut').innerHTML=T.map(([a,b])=>`<div class="tile"><span class="num" style="font-size:24px">${a}</span><small>${esc(b)}</small></div>`).join('')+'<p class="hint" style="grid-column:1/-1;margin:0">▲▼ : par rapport à la semaine d\'avant</p>';
+  let m='';
+  if(k.wins.length)m+=`<p class="rlab">Mes victoires</p><ul class="lv">${k.wins.slice(-3).map(w=>`<li>${esc(w.t)} <span class="hint">· ${esc(fmtD(w.d))}</span></li>`).join('')}</ul>`;
+  if(k.why.length)m+=`<p class="rlab">Ce qui m'a fait manger</p><p style="margin:0">${k.why.slice(0,3).map(([x,n])=>esc(x)+' ('+n+')').join(' · ')}</p>`;
+  $('wkMore').innerHTML=m;
+  $('weekMsg').innerHTML=`<b style="color:var(--main)">${cur?'Pour finir la semaine':'Pour la semaine suivante'} :</b> `+esc(weekTip(k,prev));
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wk]');if(!b)return;wkOff=Math.min(0,wkOff+Number(b.dataset.wk));renderWeek()});
 function streak(){let d=entries[today()]?today():addDays(today(),-1),n=0;while(entries[d]){n++;d=addDays(d,-1)}return n}
 
 /* =========== ASSISTANT DE DÉPART =========== */
@@ -812,12 +861,7 @@ function renderHome(){
   const nx=milestones().find(m=>m.date>today());
   $('hNext').innerHTML=nx?`<span class="lab">Prochaine étape · ${esc(nx.name||'Mon étape')}</span><span class="num" style="font-size:26px">${esc(kg(nx.weight))}</span> <span class="hint">le ${esc(fmtLong(nx.date))}</span>`:'';
   $('hNext').classList.toggle('hidden',!nx);
-  const k=weekStats(),f=v=>v==null?'—':nf(v,0);
-  $('weekOut').innerHTML=[[`${k.days}/7`,'jours notés'],[f(k.steps),'pas par jour'],[k.sport+' min',k.sessions+' séance'+(k.sessions>1?'s':'')+' de sport'],[f(k.kcal),'kcal dépensées / jour']]
-    .map(([a,b])=>`<div class="tile"><span class="num" style="font-size:24px">${esc(a)}</span><small>${esc(b)}</small></div>`).join('');
-  const bits=[];if(k.days>=5)bits.push('belle régularité');if(k.steps&&k.steps>=sg)bits.push('objectif de pas tenu');if(k.sport>=150)bits.push('150 min de sport atteintes');if(p?.perWeek>0.05)bits.push('ta courbe descend');
-  const t=bits.join(', ');
-  $('weekMsg').textContent=!k.days?'Pas encore de saisie cette semaine. Une seule ligne aujourd\'hui, c\'est déjà un bon début.':t?t[0].toUpperCase()+t.slice(1)+'. Continue !':'Chaque jour noté compte. Choisis un seul levier dans « Mon plan ».';
+  renderWeek();
 }
 
 /* =========== MA JOURNÉE =========== */
@@ -1513,7 +1557,7 @@ async function cloudStart(){
 }
 
 /* =========== MISE À JOUR DE L'APPLI =========== */
-const APP_VERSION='2026-12-20zb';
+const APP_VERSION='2026-12-20zc';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){const bar=document.createElement('button');bar.type='button';bar.textContent='Nouvelle version disponible : toucher pour mettre à jour';
