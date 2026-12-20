@@ -203,6 +203,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
     <p class="lab" style="margin:16px 0 6px">Mes repas</p>
     <div class="items" id="hMeals"></div>
     <button type="button" class="cta" style="margin-top:14px" data-go="day">Saisir ma journée</button>
+    <button type="button" id="goThoughts" style="margin-top:8px;width:100%;min-height:48px">Écrire mes pensées du jour</button>
   </div>
   <div class="card" id="hRec"></div>
 
@@ -349,10 +350,10 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
     </div>
   </details>
 
-  <details class="sec">
-    <summary><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg></span>Pensées et photo<span class="st" id="stT"></span></summary>
+  <details class="sec" open id="secThoughts">
+    <summary><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg></span>Mes pensées du jour<span class="st" id="stT"></span></summary>
     <div class="in">
-      <label for="fThoughts">Comment je me sens</label><textarea id="fThoughts" rows="4"></textarea>
+      <label for="fThoughts">Comment je me sens aujourd'hui</label><textarea id="fThoughts" rows="7" placeholder="Écris librement : ce qui a été dur, ce qui t'a fait du bien, ce qui t'a donné envie de manger, ce dont tu es fier…"></textarea>
       <label for="fWin" style="margin-top:12px">Une victoire du jour ?</label><input id="fWin" placeholder="Escaliers sans souffler, pas de grignotage…">
       <div style="display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:center;margin-top:14px">
         <div id="photoBox"><div class="ph"></div></div>
@@ -944,6 +945,7 @@ $('scanNow').addEventListener('click',async()=>{
   }catch(e){$('scanMsg').textContent='Code pas encore lisible : rapproche-toi un peu (15 cm), évite les reflets et réessaie. Sinon, « Prendre une photo ».'}
 });
 $('photoBtn').addEventListener('click',()=>{stopScan();$('scanBox').classList.add('hidden');$('scanFile').click()});
+$('goThoughts').addEventListener('click',()=>{if($('fDate').value!==today())loadForm(today());show('day');$('secThoughts').open=true;setTimeout(()=>{$('fThoughts').scrollIntoView({block:'center'});$('fThoughts').focus()},80)});
 $('scanStop').addEventListener('click',async()=>{await stopScan();$('scanBox').classList.add('hidden');showList()});
 $('scanGo').addEventListener('click',()=>lookupCode($('scanCode').value));
 $('scanFile').addEventListener('change',async()=>{const f=$('scanFile').files[0];if(!f)return;const say=t=>{$('scanMsg').textContent=t;$('photoMsg').textContent=t};say('Lecture de la photo…');
@@ -1498,7 +1500,7 @@ async function cloudStart(){
 }
 
 /* =========== MISE À JOUR DE L'APPLI =========== */
-const APP_VERSION='2026-12-20z';
+const APP_VERSION='2026-12-20za';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){const bar=document.createElement('button');bar.type='button';bar.textContent='Nouvelle version disponible : toucher pour mettre à jour';
