@@ -1006,16 +1006,17 @@ async function onPhoto(){
 }
 /* enregistrement automatique, 1,5 s après le dernier changement */
 let autoT=null,loadingForm=false;
-function autoSave(){if(loadingForm)return;clearTimeout(autoT);autoT=setTimeout(()=>onSave(true),1500)}
+let autoPend=false;
+function autoSave(){if(loadingForm)return;autoPend=true;clearTimeout(autoT);autoT=setTimeout(()=>onSave(true),1500)}
 async function onSave(quiet){
-  quiet=quiet===true;clearTimeout(autoT);
+  quiet=quiet===true;clearTimeout(autoT);autoPend=false;
   const date=$('fDate').value||today(),wt=num($('fWeight').value);
   if(wt&&(wt<30||wt>300)){if(!quiet)$('saveMsg').textContent='Vérifie le poids saisi.';return}
   if(!quiet&&num($('aMin').value))addSession();
   const e={date,weight:wt,steps:num($('fSteps').value),kcalIn:mealK()??num($('fIn').value),items:form.items,kcal:{matin:num($('fKMatin').value),midi:num($('fKMidi').value),soir:num($('fKSoir').value),coll:num($('fKColl').value)},sessions:form.sessions,
     matin:$('fMatin').value.trim(),midi:$('fMidi').value.trim(),soir:$('fSoir').value.trim(),coll:$('fColl').value.trim(),why:form.why,
     sleep:num($('fSleep').value),water:form.water,energy:form.energy||null,mood:form.mood||null,
-    thoughts:$('fThoughts').value.trim(),win:$('fWin').value.trim(),photoId:form.photoId,photoData:form.photoData,saved:entries[date]?.saved||Date.now()};
+    thoughts:$('fThoughts').value.trim(),win:$('fWin').value.trim(),...(entries[date]?.stepsSource&&entries[date].steps===num($('fSteps').value)?{stepsSource:entries[date].stepsSource}:{}),photoId:form.photoId,photoData:form.photoData,saved:entries[date]?.saved||Date.now()};
   
   try{
     await saveEntry(e);
@@ -1443,12 +1444,14 @@ async function cloudSync(){
     const [p,es]=await Promise.all([sb.from('coach_profile').select('data').maybeSingle(),sb.from('coach_entries').select('day,data')]);
     if(p.error)throw p.error;if(es.error)throw es.error;
     const remote={};for(const r of es.data||[])remote[r.day]=r.data;
-    for(const [d,r] of Object.entries(remote)){const l=entries[d];if(!l||(r.upd||0)>(l.upd||0))entries[d]={...r,photoData:l?.photoData||null,photoId:l?.photoId||null}}
+    const changed=[];for(const [d,r] of Object.entries(remote)){const l=entries[d];if(!l||(r.upd||0)>(l.upd||0)){entries[d]={...r,photoData:l?.photoData||null,photoId:l?.photoId||null};changed.push(d)}}
     const toSend=Object.values(entries).filter(l=>!remote[l.date]||(l.upd||0)>(remote[l.date].upd||0));
     if(p.data?.data&&((p.data.data.upd||0)>(profile.upd||0)||!profile.setupV2))profile={...p.data.data};
     else if(profile.setupV2)await cloudPushProfile();
     for(const e of toSend)await cloudPushEntry(e);
     lsSave();lastSync=Date.now();cloudSay('À jour.');paintCloud();
+    /* la journée ouverte à l'écran reprend ce qui vient d'arriver (pas de l'iPhone, autre appareil) */
+    {const fd=$('fDate').value;if(fd&&changed.includes(fd)){if(autoPend){if(entries[fd].steps!=null)$('fSteps').value=entries[fd].steps}else loadForm(fd)}}
     if(profile.setupV2&&!$('setup').classList.contains('hidden')&&suStep===0)openApp();
     else if(!$('app').classList.contains('hidden'))await renderAll();
   }catch(err){cloudSay('La synchronisation a échoué. Vérifie ta connexion et réessaie.')}
@@ -1491,11 +1494,11 @@ async function cloudStart(){
   paintCloud();if(!sb)return;
   try{const {data}=await sb.auth.getSession();sbUser=data.session?.user||null}catch(e){}
   paintCloud();if(sbUser)await cloudSync();
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&sbUser)cloudSync()});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&sbUser){cloudSync();setTimeout(()=>{if(document.visibilityState==='visible')cloudSync()},6000)}});
 }
 
 /* =========== MISE À JOUR DE L'APPLI =========== */
-const APP_VERSION='2026-12-20y';
+const APP_VERSION='2026-12-20z';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){const bar=document.createElement('button');bar.type='button';bar.textContent='Nouvelle version disponible : toucher pour mettre à jour';
