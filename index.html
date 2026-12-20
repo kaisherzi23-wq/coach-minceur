@@ -52,7 +52,7 @@ label,.lab{display:block;font-size:14px;font-weight:500;color:var(--mute);margin
 .prev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
 .prev div{background:var(--tile);border-radius:16px;padding:12px}
 .prev b{display:block;font-family:'Barlow Condensed',system-ui,sans-serif;font-size:26px;color:var(--main)}
-.navrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;margin-top:16px}
+.navrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;margin-top:16px}.navrow:has(#suBack.hidden){grid-template-columns:minmax(0,1fr)}
 </style>
 <section id="setup" class="hidden">
   <div class="wrap">
@@ -99,6 +99,8 @@ label,.lab{display:block;font-size:14px;font-weight:500;color:var(--mute);margin
 
     <p class="msg" id="suMsg"></p>
     <div class="navrow"><button type="button" class="ghost" id="suBack" style="border-color:var(--line)">Retour</button><button type="button" class="cta" id="suNext">Suivant</button></div>
+    <button type="button" class="ghost" id="suCloud" style="width:100%;margin-top:20px;border-color:var(--line)">J'ai déjà un compte : récupérer mes données</button>
+    <div id="suCloudBox"></div>
   </div>
 </section>
 
@@ -401,6 +403,21 @@ ul.lv{padding-left:20px;margin:8px 0 0}ul.lv li{margin:6px 0}
     <h2>Mes victoires</h2>
     <ul class="lv" id="wins"></ul>
   </div>
+  <div class="card" id="cloudCard">
+    <h2>Sauvegarde en ligne</h2>
+    <div id="cloudOut">
+      <p class="hint" style="margin-top:0">Crée ton compte pour retrouver tes données sur un autre téléphone. Tes données sont privées : toi seul peux les lire. Les photos restent sur ce téléphone.</p>
+      <label for="cEmail" style="margin-top:12px">E-mail</label><input id="cEmail" type="email" autocomplete="username" inputmode="email">
+      <label for="cPass" style="margin-top:12px">Mot de passe (8 caractères ou plus)</label><input id="cPass" type="password" autocomplete="current-password" minlength="8">
+      <div class="g2" style="margin-top:12px"><button type="button" id="cSignup">Créer mon compte</button><button type="button" class="cta" id="cLogin" style="min-height:44px">Me connecter</button></div>
+    </div>
+    <div id="cloudIn" class="hidden">
+      <p style="margin:0">Connecté : <b id="cWho"></b></p>
+      <p class="hint" id="cState"></p>
+      <div class="g2" style="margin-top:12px"><button type="button" id="cSync">Synchroniser</button><button type="button" id="cOut">Me déconnecter</button></div>
+    </div>
+    <p class="msg" id="cMsg" role="status"></p>
+  </div>
   <div class="card">
     <h2>Sauvegarde</h2>
     <p class="hint" style="margin-top:0">Copie tes données (sans les photos) pour les garder ailleurs, ou colle une sauvegarde pour la restaurer.</p>
@@ -413,6 +430,7 @@ ul.lv{padding-left:20px;margin:8px 0 0}ul.lv li{margin:6px 0}
 </main>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -447,9 +465,9 @@ function lsLoad(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){r
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify({entries,profile}));return true}catch(e){return false}}
 const ePath=d=>'data/users/'+uid+'/lists/entries/'+d;
 const pPath=()=>'data/users/'+uid+'/profile';
-async function saveEntry(e){entries[e.date]=e;if(mode==='db')await db.doc(ePath(e.date)).set(e);else if(!lsSave())throw new Error('local')}
-async function delEntry(d){delete entries[d];if(mode==='db')await db.doc(ePath(d)).delete();else lsSave()}
-async function saveProfile(){if(mode==='db')await db.doc(pPath()).set(profile);else if(!lsSave())throw new Error('local')}
+async function saveEntry(e){e={...e,upd:Date.now()};entries[e.date]=e;cloudPushEntry(e);if(mode==='db')await db.doc(ePath(e.date)).set(e);else if(!lsSave())throw new Error('local')}
+async function delEntry(d){delete entries[d];cloudDel(d);if(mode==='db')await db.doc(ePath(d)).delete();else lsSave()}
+async function saveProfile(){profile.upd=Date.now();cloudPushProfile();if(mode==='db')await db.doc(pPath()).set(profile);else if(!lsSave())throw new Error('local')}
 const photoSrc=e=>e?.photoId?'/_blob/'+encodeURIComponent(e.photoId):(e?.photoData||null);
 /* anciennes saisies : une seule activité -> liste de séances */
 const sessOf=e=>e.sessions||(e.min?[{type:e.sport||'Autre',min:e.min,int:1}]:[]);
@@ -1016,6 +1034,63 @@ $('journalList').addEventListener('click',onLogClick);
 $('copyBtn').addEventListener('click',onCopy);$('importBtn').addEventListener('click',onImport);
 const ro=new ResizeObserver(()=>drawChart());ro.observe($('chart'));
 
+/* =========== SAUVEGARDE EN LIGNE (Supabase) =========== */
+/* Clé publique : elle ne donne accès à rien sans connexion. Chaque ligne est protégée par la règle « seulement le mien » côté serveur. */
+const SB_URL='https://ksyetgaytwicugvcexfz.supabase.co',SB_KEY='sb_publishable_z2A4dYKB9wg9L0H70vuxCQ_NQeEtu_x';
+let sb=null,sbUser=null,lastSync=null;
+try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}})}catch(e){}
+const cloudSay=t=>{$('cMsg').textContent=t};
+const clean=e=>{const {photoData,photoId,...r}=e;return r};
+async function cloudPushEntry(e){if(!sbUser)return;try{const {error}=await sb.from('coach_entries').upsert({user_id:sbUser.id,day:e.date,data:clean(e),updated_at:new Date().toISOString()},{onConflict:'user_id,day'});if(error)throw error;lastSync=Date.now();paintCloud()}catch(err){cloudSay('Pas de connexion : ce sera envoyé à la prochaine synchronisation.')}}
+async function cloudPushProfile(){if(!sbUser)return;try{const {error}=await sb.from('coach_profile').upsert({user_id:sbUser.id,data:profile,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;lastSync=Date.now();paintCloud()}catch(err){}}
+async function cloudDel(d){if(!sbUser)return;try{await sb.from('coach_entries').delete().eq('day',d)}catch(err){}}
+async function cloudSync(){
+  if(!sbUser)return;
+  cloudSay('Synchronisation…');
+  try{
+    const [p,es]=await Promise.all([sb.from('coach_profile').select('data').maybeSingle(),sb.from('coach_entries').select('day,data')]);
+    if(p.error)throw p.error;if(es.error)throw es.error;
+    const remote={};for(const r of es.data||[])remote[r.day]=r.data;
+    for(const [d,r] of Object.entries(remote)){const l=entries[d];if(!l||(r.upd||0)>(l.upd||0))entries[d]={...r,photoData:l?.photoData||null,photoId:l?.photoId||null}}
+    const toSend=Object.values(entries).filter(l=>!remote[l.date]||(l.upd||0)>(remote[l.date].upd||0));
+    if(p.data?.data&&((p.data.data.upd||0)>(profile.upd||0)||!profile.setupV2))profile={...p.data.data};
+    else if(profile.setupV2)await cloudPushProfile();
+    for(const e of toSend)await cloudPushEntry(e);
+    lsSave();lastSync=Date.now();cloudSay('À jour.');paintCloud();
+    if(profile.setupV2&&!$('setup').classList.contains('hidden')){const lg=document.querySelector('#tab-log .card:last-of-type');lg.parentElement.insertBefore($('cloudCard'),lg);$('setup').classList.add('hidden');$('app').classList.remove('hidden');loadForm(today());show('home')}
+    if(!$('app').classList.contains('hidden'))await renderAll();
+  }catch(err){cloudSay('La synchronisation a échoué. Vérifie ta connexion et réessaie.')}
+}
+function paintCloud(){
+  $('cloudOut').classList.toggle('hidden',!!sbUser);$('cloudIn').classList.toggle('hidden',!sbUser);
+  if(sbUser){$('cWho').textContent=sbUser.email||'';$('cState').textContent=lastSync?'Dernière synchro : '+new Date(lastSync).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'Pas encore synchronisé.'}
+}
+async function cloudAuth(kind){
+  if(!sb){cloudSay('La sauvegarde en ligne ne se charge pas. Vérifie ta connexion.');return}
+  const email=$('cEmail').value.trim(),password=$('cPass').value;
+  if(!/^\S+@\S+\.\S+$/.test(email)){cloudSay('Indique ton adresse e-mail.');return}
+  if(password.length<8){cloudSay('Le mot de passe doit faire au moins 8 caractères.');return}
+  cloudSay(kind==='up'?'Création du compte…':'Connexion…');
+  try{
+    const res=kind==='up'?await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword({email,password});
+    if(res.error)throw res.error;
+    $('cPass').value='';
+    if(!res.data.session){cloudSay('Compte créé. Ouvre le mail de confirmation, touche le lien, puis reviens ici et touche « Me connecter ».');return}
+    sbUser=res.data.user;paintCloud();await cloudSync();
+  }catch(err){const m=String(err.message||'');cloudSay(/Invalid login/i.test(m)?'E-mail ou mot de passe incorrect.':/not confirmed/i.test(m)?'Confirme d\'abord ton adresse avec le lien reçu par mail.':/already registered/i.test(m)?'Ce compte existe déjà : touche « Me connecter ».':'Échec : '+m)}
+}
+$('cSignup').addEventListener('click',()=>cloudAuth('up'));
+$('cLogin').addEventListener('click',()=>cloudAuth('in'));
+$('cSync').addEventListener('click',cloudSync);
+$('cOut').addEventListener('click',async()=>{try{await sb.auth.signOut()}catch(e){}sbUser=null;paintCloud();cloudSay('Déconnecté. Tes données restent sur ce téléphone.')});
+$('suCloud').addEventListener('click',()=>{$('suCloudBox').appendChild($('cloudCard'));$('cloudCard').scrollIntoView({behavior:'smooth'})});
+async function cloudStart(){
+  paintCloud();if(!sb)return;
+  try{const {data}=await sb.auth.getSession();sbUser=data.session?.user||null}catch(e){}
+  paintCloud();if(sbUser)await cloudSync();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&sbUser)cloudSync()});
+}
+
 /* =========== DÉMARRAGE =========== */
 function start(note){
   $('loading').classList.add('hidden');
@@ -1023,9 +1098,10 @@ function start(note){
   $('photoHint').textContent=mode==='db'&&!assets?'Photos indisponibles ici.':'La photo reste privée.';
   if(mode==='db'&&!assets)$('fPhoto').disabled=true;
   if(!profile.setupV2){openSetup(!profile.goal);return}
+  const lg=document.querySelector('#tab-log .card:last-of-type');if($('cloudCard').parentElement.id==='suCloudBox')lg.parentElement.insertBefore($('cloudCard'),lg);
   $('app').classList.remove('hidden');loadForm(today());renderAll();show('home');
 }
-function startLocal(){mode='local';const d=lsLoad();entries=d.entries||{};profile=d.profile||{};try{navigator.storage?.persist?.()}catch(e){}start('Données gardées sur ce téléphone. Pense à copier ta sauvegarde de temps en temps (Journal).')}
+function startLocal(){mode='local';const d=lsLoad();entries=d.entries||{};profile=d.profile||{};try{navigator.storage?.persist?.()}catch(e){}start('Données gardées sur ce téléphone'+(sb?', et en ligne si tu es connecté (Journal).':'.'));cloudStart()}
 async function boot(){
   if(!window.claude?.use){startLocal();return}
   let timer;
