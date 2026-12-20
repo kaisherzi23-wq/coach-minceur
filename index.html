@@ -178,6 +178,11 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .rday{display:flex;justify-content:space-between;align-items:center;gap:12px}.rday b{font-size:18px;display:block}
 .trendl{margin:10px 0 0;font-size:15px;color:var(--mute)}.trendl b{color:var(--ink,#fff)}.trendl b.up{color:var(--main)}.trendl b.dn{color:#ff8a8a}
 .ar{font-style:normal;font-size:.7em}.ar.up{color:var(--main)}.ar.dn{color:#ff8a8a}
+.bdtop{display:grid;grid-template-columns:1fr 1fr;gap:10px}.streak{display:flex;align-items:center;gap:10px;background:var(--card2,#1c1c20);border-radius:16px;padding:12px}.streak .fl{font-size:30px}.streak b{display:block;font-size:30px;line-height:1;font-family:'Barlow Condensed',system-ui,sans-serif}.streak small{color:var(--mute);font-size:13px}
+.bdrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.bd{text-align:center}.bd i{font-style:normal;font-size:30px;display:block;width:54px;height:54px;line-height:54px;margin:0 auto;border-radius:27px;background:#1f2a10;border:2px solid var(--main)}.bd small{display:block;font-size:12px;margin-top:4px;color:var(--mute);line-height:1.2}
+.bdmore{cursor:pointer;color:var(--main);font-weight:600;margin-top:12px;min-height:44px;display:flex;align-items:center}
+.bdgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bdc{background:#1f2a10;border:1px solid #3d5a12;border-radius:14px;padding:10px}.bdc i{font-style:normal;font-size:24px}.bdc b{display:block;font-size:15px;margin-top:2px}.bdc small{color:var(--mute);font-size:12px}.bdc.off{background:transparent;border-color:var(--line);opacity:.65}
+.bpop{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:90;padding:24px}.bpopin{background:var(--card);border:2px solid var(--main);border-radius:26px;padding:26px 22px;text-align:center;max-width:340px;width:100%;animation:bpop .5s cubic-bezier(.2,1.6,.4,1)}.bpopic{font-size:72px;line-height:1.1}@keyframes bpop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 .wkhero{text-align:center;margin:4px 0 14px}.wkhero .num{font-size:48px;color:var(--main);display:block;line-height:1.1}.wkhero small{color:var(--mute);font-size:14px}
 .chip{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:600;background:var(--soft);color:var(--main)}
 .budget{background:var(--soft);border:1px solid #3a4614;border-radius:16px;padding:14px;margin-top:14px}
@@ -209,6 +214,11 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
     <button type="button" class="cta" style="margin-top:14px" data-go="day">Saisir ma journée</button>
     <button type="button" id="goThoughts" style="margin-top:8px;width:100%;min-height:48px">Écrire mes pensées du jour</button>
   </div>
+  <div class="card" id="hBadges">
+    <div class="bdtop"><div class="streak"><span class="fl">🔥</span><span><b id="bStreak">0</b><small id="bStreakL">jour d'affilée</small></span></div><div class="streak"><span class="fl">🏅</span><span><b id="bCount">0</b><small id="bCountL">badges</small></span></div></div>
+    <div class="bdlast" id="bLast"></div>
+    <details id="bAllBox"><summary class="bdmore">Voir tous mes badges</summary><div id="bAll"></div></details>
+  </div>
   <div class="card" id="hRec"></div>
 
   <div class="card">
@@ -231,6 +241,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   </div>
 </section>
 
+<div id="bPop" class="bpop hidden" role="dialog" aria-modal="true" aria-labelledby="bPopT"><div class="bpopin"><div class="bpopic" id="bPopIc"></div><p class="rlab" style="margin:0">Nouveau badge</p><h2 id="bPopT" style="margin:4px 0 6px"></h2><p id="bPopD" class="hint" style="margin:0 0 16px"></p><button type="button" class="cta" id="bPopOk">Super !</button></div></div>
 <!-- MA JOURNÉE -->
 <style>
 .sec{background:var(--card);border:1px solid var(--line);border-radius:22px;margin:14px 0;overflow:hidden}
@@ -733,6 +744,56 @@ function renderWeek(){
   $('weekMsg').innerHTML=`<b style="color:var(--main)">${cur?'Pour finir la semaine':'Pour la semaine suivante'} :</b> `+esc(weekTip(k,prev));
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-wk]');if(!b)return;wkOff=Math.min(0,wkOff+Number(b.dataset.wk));renderWeek()});
+/* =========== BADGES ET SÉRIES =========== */
+function bestStreak(){const ds=sorted().map(e=>e.date);let best=0,n=0,prev=null;for(const d of ds){n=prev&&addDays(prev,1)===d?n+1:1;best=Math.max(best,n);prev=d}return best}
+function badgeDefs(){
+  const L=sorted(),sw=smoothW(),start=profile.startWeight||sw[0]?.weight,minT=sw.length>1?Math.min(...sw.map(o=>o.t)):(sw[0]?.weight??null);
+  const lost=start&&minT!=null?start-minT:0,bs=bestStreak(),maxSteps=Math.max(0,...L.map(e=>e.steps||0));
+  const ss=L.flatMap(sessOf),wk={};ss.length&&L.forEach(e=>{const m=monOf(e.date);wk[m]=(wk[m]||0)+sessOf(e).reduce((a,s)=>a+s.min,0)});
+  const bestWk=Math.max(0,...Object.values(wk));
+  const inK=L.filter(e=>{if(!e.kcalIn)return false;const t=eatTarget(e,e.weight||lastW());return t!=null&&e.kcalIn<=t+50}).length;
+  const recs=L.reduce((a,e)=>a+Object.values(e.items||{}).flat().filter(x=>x.p==='1 portion (recette)').length,0);
+  const thoughts=L.filter(e=>e.thoughts).length,wins=L.filter(e=>e.win).length;
+  const minBmi=minT!=null?bmiOf(minT):null;
+  const B=[];const add=(id,ic,n,d,ok,prog)=>B.push({id,ic,n,d,ok:!!ok,prog});
+  add('d1','📝','Premier pas','Ta première journée notée',L.length>=1);
+  for(const [n,t] of [[3,'Bien parti'],[7,'Une semaine pile'],[14,'Deux semaines'],[30,'Un mois entier'],[100,'Cent jours']])add('s'+n,'🔥',t,n+' jours notés d\'affilée',bs>=n,`record : ${bs}/${n}`);
+  for(const n of [1,2,5,10,15,20,25,30,35,40].filter(n=>!start||!profile.goal||n<start-profile.goal))add('kg'+n,'⚖️','−'+n+' kg','Ta tendance a baissé de '+n+' kg',lost>=n-0.001,lost>0?`${nf(Math.max(0,lost))}/${n} kg`:'');
+  for(const n of [40,35,30])if(start&&bmiOf(start)>n)add('imc'+n,'🎯','IMC sous '+n,'Ton IMC est passé sous '+n,minBmi!=null&&minBmi<n,minBmi?'IMC '+nf(minBmi):'');
+  if(profile.goal)add('goal','🏆','Objectif final','Tu as atteint '+kg(profile.goal),minT!=null&&minT<=profile.goal+0.001,minT!=null?`${nf(minT)} → ${nf(profile.goal)} kg`:'');
+  for(const m of (profile.milestones||[]).filter(m=>m.name&&m.weight))add('ms'+m.date,'💎',m.name,'Étape atteinte : '+kg(m.weight),minT!=null&&minT<=m.weight+0.001,minT!=null?`${nf(minT)} → ${nf(m.weight)} kg`:'');
+  for(const [n,t] of [[5000,'5 000 pas'],[profile.stepsGoal||8000,'Objectif de pas'],[10000,'10 000 pas'],[15000,'15 000 pas']])add('p'+n,'👟',t,'En une journée : '+nf(n,0)+' pas',maxSteps>=n,`record : ${nf(maxSteps,0)}`);
+  add('sp1','🏃','Première séance','Ta première séance de sport',ss.length>=1);
+  add('sp10','🏃','10 séances','10 séances de sport notées',ss.length>=10,`${ss.length}/10`);
+  add('sp150','🏆','Semaine sportive','150 minutes de sport en une semaine',bestWk>=150,`record : ${bestWk}/150 min`);
+  add('k7','🥗','Dans les clous','7 jours dans tes calories',inK>=7,`${inK}/7`);
+  add('k30','🥗','Maître des calories','30 jours dans tes calories',inK>=30,`${inK}/30`);
+  add('r1','🍲','Premier petit plat','Une recette de saison ajoutée à un repas',recs>=1);
+  add('t1','✍️','Je m\'exprime','Tes premières pensées écrites',thoughts>=1);
+  add('w10','⭐','10 victoires','10 victoires du jour notées',wins>=10,`${wins}/10`);
+  const got=profile.badges||{};
+  for(const b of B){if(got[b.id])b.ok=true;b.date=got[b.id]||null}
+  return B;
+}
+function renderBadges(){
+  const B=badgeDefs(),got=profile.badges||(profile.badges={}),fresh=[];
+  for(const b of B)if(b.ok&&!got[b.id]){got[b.id]=today();b.date=today();fresh.push(b)}
+  if(fresh.length){
+    const first=!profile.badgesInit;profile.badgesInit=1;saveProfile().catch(()=>{});
+    if(!first)showBadge(fresh[fresh.length-1],fresh.length);   /* la toute première fois, on range les badges déjà mérités sans feu d'artifice */
+  }
+  const st=streak(),own=B.filter(b=>b.ok);
+  $('bStreak').textContent=st;$('bStreakL').textContent=(st>1?'jours':'jour')+' d\'affilée';
+  $('bCount').textContent=own.length;$('bCountL').textContent=(own.length>1?'badges':'badge')+' sur '+B.length;
+  const last=[...own].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,4);
+  const next=B.filter(b=>!b.ok&&b.prog).slice(0,1)[0];
+  $('bLast').innerHTML=(last.length?`<div class="bdrow">${last.map(b=>`<span class="bd"><i>${b.ic}</i><small>${esc(b.n)}</small></span>`).join('')}</div>`:'<p class="hint" style="margin:6px 0 0">Note ta première journée pour gagner ton premier badge.</p>')+
+    (next?`<p class="hint" style="margin:10px 0 0">Prochain : <b style="color:var(--ink,#fff)">${next.ic} ${esc(next.n)}</b> · ${esc(next.prog)}</p>`:'');
+  const grp=(t,f)=>{const xs=B.filter(f);return xs.length?`<p class="rlab">${t}</p><div class="bdgrid">${xs.map(b=>`<div class="bdc${b.ok?'':' off'}"><i>${b.ok?b.ic:'🔒'}</i><b>${esc(b.n)}</b><small>${esc(b.ok?b.d+(b.date?' · '+fmtD(b.date):''):(b.prog||b.d))}</small></div>`).join('')}</div>`:''};
+  $('bAll').innerHTML=grp('Régularité',b=>/^(d1|s\d)/.test(b.id))+grp('Poids et étapes',b=>/^(kg|imc|ms|goal)/.test(b.id))+grp('Bouger',b=>/^(p\d|sp)/.test(b.id))+grp('Manger et s\'exprimer',b=>/^(k\d|r1|t1|w10)/.test(b.id));
+}
+function showBadge(b,n){$('bPopIc').textContent=b.ic;$('bPopT').textContent=b.n;$('bPopD').textContent=b.d+(n>1?` (et ${n-1} autre${n>2?'s':''})`:'');$('bPop').classList.remove('hidden')}
+$('bPopOk').addEventListener('click',()=>$('bPop').classList.add('hidden'));
 function streak(){let d=entries[today()]?today():addDays(today(),-1),n=0;while(entries[d]){n++;d=addDays(d,-1)}return n}
 
 /* =========== ASSISTANT DE DÉPART =========== */
@@ -822,6 +883,7 @@ async function setupNext(){
 
 /* =========== ACCUEIL =========== */
 function renderHome(){
+  try{renderBadges()}catch(e){}
   {const r=recOfDay(),el=$('hRec');if(r)el.innerHTML=`<p class="rlab" style="margin-top:0">Idée de saison du jour</p><div class="rday"><span><b>${esc(r.n)}</b><small class="hint">${r.k} kcal la portion · ${esc(r.t)}</small></span><button type="button" id="recDayGo" style="min-height:44px;white-space:nowrap">Voir</button></div>`;else el.classList.add('hidden')}
   $('today').textContent=fmtDay(today()).replace(/^./,c=>c.toUpperCase());
   const w=lastW(),g=profile.goal,s=profile.base?.weight||profile.startWeight||w;
@@ -1557,7 +1619,7 @@ async function cloudStart(){
 }
 
 /* =========== MISE À JOUR DE L'APPLI =========== */
-const APP_VERSION='2026-12-20zc';
+const APP_VERSION='2026-12-20zd';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){const bar=document.createElement('button');bar.type='button';bar.textContent='Nouvelle version disponible : toucher pour mettre à jour';
