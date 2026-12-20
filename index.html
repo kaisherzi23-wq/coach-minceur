@@ -191,6 +191,8 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
       <div class="tile"><small>Pas</small><span class="num" id="hSteps">0</span><small id="hStepsGoal"></small><div class="bar"><span id="hStepsBar" style="width:0"></span></div></div>
       <div class="tile"><small>Sport</small><span class="num" id="hSport">0 min</span><small id="hSportN">aucune séance</small></div>
     </div>
+    <p class="lab" style="margin:16px 0 6px">Mes repas</p>
+    <div class="items" id="hMeals"></div>
     <button type="button" class="cta" style="margin-top:14px" data-go="day">Saisir ma journée</button>
   </div>
 
@@ -294,7 +296,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
       <div class="meal" style="margin-top:14px"><div class="mealrow"><label for="fColl">Grignotages</label><label for="fKColl" class="kc">kcal</label></div>
         <div class="mealrow"><textarea id="fColl" rows="2" placeholder="Note libre (facultatif)"></textarea><input id="fKColl" class="kin" type="number" inputmode="numeric" min="0" step="10" placeholder="—"></div>
         <div class="items" id="itColl"></div><button type="button" class="addfood" data-meal="Coll">+ Ajouter un aliment</button></div>
-      <div class="budget" style="margin-top:14px"><span class="lab">Total mangé aujourd'hui</span><span class="num" id="kTot">—</span><span class="hint" id="kLeft" style="display:block;margin:4px 0 0"></span></div>
+      <div class="budget" style="margin-top:14px"><span class="lab">Mangé aujourd'hui / à manger</span><div id="kTot">—</div><span class="hint" id="kLeft" style="display:block;margin:4px 0 0"></span></div>
       <input id="fIn" type="hidden">
       <p class="lab" style="margin-top:14px">J'ai surtout mangé par…</p>
       <div class="chips" id="whyChips"></div>
@@ -725,10 +727,11 @@ function renderHome(){
     L.map(([n,v,c])=>`<div><span><i style="background:${c}"></i>${n}</span><b>${nf(v,0)}</b></div>`).join('');
   if(p&&p.remaining>0){
     const def=p.rate*1100,eat=Math.max(floorK(w),b.total-def),diff=e.kcalIn?e.kcalIn-eat:null;
-    $('kBudget').innerHTML=`<span class="lab">À manger aujourd'hui pour perdre ${esc(kg(p.rate))} / semaine</span><span class="num">≈ ${nf(Math.round(eat/10)*10,0)} kcal</span>`+
-      (e.kcalIn?`<p class="hint">Noté : ${nf(e.kcalIn,0)} kcal mangées, ${diff>0?nf(diff,0)+' kcal au-dessus':nf(-diff,0)+' kcal en dessous'}.</p>`:'<p class="hint">Ce chiffre monte quand tu marches ou fais du sport.</p>');
+    $('kBudget').innerHTML=`<span class="lab">Mangé aujourd'hui / à manger pour perdre ${esc(kg(p.rate))} par semaine</span>`+eatBar(e.kcalIn||0,eat)+
+      '<p class="hint">Ton « à manger » monte quand tu marches ou fais du sport.</p>';
   }else $('kBudget').innerHTML='<span class="lab">Objectif atteint : mange à ta faim pour stabiliser.</span>';
 
+  $('hMeals').innerHTML=mealsHtml(e);
   const sg=profile.stepsGoal||8000,st=e.steps||0,ss=sessOf(e);
   $('hSteps').textContent=nf(st,0);$('hStepsGoal').textContent='sur '+nf(sg,0);$('hStepsBar').style.width=Math.min(100,st/sg*100)+'%';
   $('hSport').textContent=ss.reduce((a,x)=>a+x.min,0)+' min';$('hSportN').textContent=ss.length?ss.map(x=>x.type).join(', '):'aucune séance';
@@ -772,6 +775,20 @@ function draft(){return {steps:num($('fSteps').value)||0,sessions:form.sessions,
 const MEALS=['Matin','Midi','Soir','Coll'],MEAL_NAME={Matin:'petit-déjeuner',Midi:'déjeuner',Soir:'dîner',Coll:'grignotage'};
 const FOODS=[["Petit-déj","Pain baguette","1/4 de baguette (60 g)",160],["Petit-déj","Pain complet","1 tranche (30 g)",75],["Petit-déj","Pain de mie","1 tranche (25 g)",70],["Petit-déj","Biscotte","1 biscotte (8 g)",32],["Petit-déj","Croissant","1 croissant (45 g)",190],["Petit-déj","Pain au chocolat","1 pièce (65 g)",270],["Petit-déj","Brioche","1 tranche (35 g)",125],["Petit-déj","Beurre","1 noisette (10 g)",75],["Petit-déj","Confiture","1 c. à soupe (20 g)",50],["Petit-déj","Miel","1 c. à café (10 g)",30],["Petit-déj","Pâte à tartiner chocolat","1 c. à soupe (15 g)",80],["Petit-déj","Céréales du petit-déjeuner","1 bol (40 g)",150],["Petit-déj","Flocons d'avoine","40 g",150],["Petit-déj","Muesli","50 g",185],["Petit-déj","Café noir","1 tasse",2],["Petit-déj","Café sucré","1 tasse + 1 sucre",22],["Petit-déj","Thé sans sucre","1 tasse",1],["Petit-déj","Thé à la menthe sucré","1 verre (150 ml)",60],["Petit-déj","Sucre","1 morceau (5 g)",20],["Petit-déj","Jus d'orange","1 verre (200 ml)",90],["Laitiers","Lait demi-écrémé","1 verre (200 ml)",92],["Laitiers","Lait entier","1 verre (200 ml)",130],["Laitiers","Yaourt nature","1 pot (125 g)",65],["Laitiers","Yaourt aux fruits","1 pot (125 g)",110],["Laitiers","Yaourt grec","1 pot (150 g)",180],["Laitiers","Skyr","1 pot (150 g)",90],["Laitiers","Fromage blanc 0 %","100 g",45],["Laitiers","Fromage blanc 3 %","100 g",75],["Laitiers","Camembert","1 portion (30 g)",85],["Laitiers","Comté","1 portion (30 g)",125],["Laitiers","Emmental râpé","1 poignée (30 g)",115],["Laitiers","Feta","30 g",80],["Laitiers","Mozzarella","1/2 boule (60 g)",150],["Laitiers","Vache qui rit","1 portion (16 g)",40],["Laitiers","Crème fraîche","1 c. à soupe (15 g)",45],["Fruits","Pomme","1 moyenne (150 g)",80],["Fruits","Banane","1 moyenne (120 g)",105],["Fruits","Orange","1 moyenne (150 g)",70],["Fruits","Poire","1 moyenne (150 g)",85],["Fruits","Clémentine","1 fruit (60 g)",30],["Fruits","Kiwi","1 fruit (80 g)",45],["Fruits","Raisin","1 grappe (100 g)",70],["Fruits","Fraises","1 barquette (150 g)",50],["Fruits","Melon","1/4 (200 g)",70],["Fruits","Pastèque","1 tranche (300 g)",90],["Fruits","Dattes","3 dattes (24 g)",70],["Fruits","Compote sans sucre ajouté","1 pot (100 g)",55],["Fruits","Avocat","1/2 avocat (70 g)",140],["Fruits","Amandes","1 poignée (30 g)",175],["Fruits","Noix","1 poignée (30 g)",200],["Fruits","Cacahuètes grillées","1 poignée (30 g)",180],["Légumes","Salade verte","1 assiette (100 g)",15],["Légumes","Tomate","1 moyenne (120 g)",20],["Légumes","Concombre","1/2 (150 g)",18],["Légumes","Carottes","100 g",35],["Légumes","Haricots verts","1 assiette (200 g)",60],["Légumes","Brocoli","1 assiette (200 g)",60],["Légumes","Courgettes","1 assiette (200 g)",35],["Légumes","Épinards","1 assiette (200 g)",50],["Légumes","Ratatouille","1 assiette (200 g)",90],["Légumes","Petits pois","1 portion (150 g)",105],["Légumes","Soupe de légumes","1 bol (300 ml)",120],["Légumes","Chorba","1 bol (300 ml)",180],["Féculents","Pâtes cuites","1 assiette (200 g)",300],["Féculents","Riz blanc cuit","1 assiette (200 g)",260],["Féculents","Riz complet cuit","1 assiette (200 g)",260],["Féculents","Semoule cuite","1 assiette (200 g)",230],["Féculents","Boulgour cuit","1 assiette (200 g)",180],["Féculents","Quinoa cuit","1 portion (150 g)",180],["Féculents","Pommes de terre vapeur","2 moyennes (200 g)",160],["Féculents","Purée de pommes de terre","1 assiette (200 g)",200],["Féculents","Frites","1 portion (150 g)",420],["Féculents","Lentilles cuites","1 assiette (200 g)",230],["Féculents","Pois chiches cuits","1 portion (150 g)",210],["Féculents","Haricots rouges cuits","1 portion (150 g)",170],["Viandes et poissons","Blanc de poulet","1 filet (120 g)",180],["Viandes et poissons","Cuisse de poulet avec peau","1 cuisse (150 g)",280],["Viandes et poissons","Escalope de dinde","1 escalope (120 g)",135],["Viandes et poissons","Steak haché 5 %","1 steak (100 g)",140],["Viandes et poissons","Steak haché 15 %","1 steak (100 g)",230],["Viandes et poissons","Steak de bœuf","1 pièce (120 g)",190],["Viandes et poissons","Côtelettes d'agneau","2 côtelettes (120 g)",300],["Viandes et poissons","Merguez","2 merguez (100 g)",300],["Viandes et poissons","Saucisse","1 saucisse (100 g)",300],["Viandes et poissons","Viande hachée (bolognaise)","100 g",220],["Viandes et poissons","Jambon de dinde","1 tranche (40 g)",45],["Viandes et poissons","Cabillaud","1 filet (150 g)",120],["Viandes et poissons","Saumon","1 pavé (120 g)",240],["Viandes et poissons","Thon au naturel","1 boîte égouttée (100 g)",115],["Viandes et poissons","Sardines à l'huile","1 boîte égouttée (100 g)",210],["Viandes et poissons","Crevettes","100 g",95],["Viandes et poissons","Œuf","1 œuf (50 g)",70],["Viandes et poissons","Omelette","2 œufs",190],["Plats","Pizza margherita","1/2 pizza (200 g)",500],["Plats","Pizza garnie","1/2 pizza (220 g)",580],["Plats","Hamburger simple","1 burger",260],["Plats","Gros burger","1 burger",550],["Plats","Kebab (sandwich)","1 sandwich",700],["Plats","Tacos","1 tacos simple",750],["Plats","Sandwich poulet crudités","1 sandwich",450],["Plats","Couscous","1 assiette (400 g)",600],["Plats","Tajine de poulet","1 assiette (350 g)",450],["Plats","Lasagnes","1 part (300 g)",450],["Plats","Hachis parmentier","1 part (300 g)",400],["Plats","Quiche","1 part (150 g)",400],["Plats","Salade composée","1 assiette (300 g)",350],["Plats","Sushis / makis","6 pièces",250],["Plats","Brick au thon","1 brick",180],["Plats","Msemen","1 pièce (100 g)",300],["Sucré","Biscuits petit-beurre","4 biscuits",145],["Sucré","Chocolat noir","2 carrés (10 g)",55],["Sucré","Chocolat au lait","2 carrés (10 g)",55],["Sucré","Barre chocolatée","1 barre (50 g)",240],["Sucré","Gâteau","1 part (100 g)",380],["Sucré","Pâtisserie (éclair, tarte)","1 pièce",280],["Sucré","Glace","2 boules",200],["Sucré","Bonbons","1 poignée (30 g)",100],["Sucré","Corne de gazelle","1 pièce (40 g)",180],["Sucré","Makrout","1 pièce (50 g)",220],["Sucré","Baklava","1 pièce (40 g)",180],["Sucré","Chips","1 petit paquet (30 g)",160],["Boissons","Soda","1 canette (33 cl)",140],["Boissons","Soda zéro","1 canette (33 cl)",1],["Boissons","Jus de fruits","1 verre (200 ml)",90],["Boissons","Smoothie","1 bouteille (250 ml)",130],["Boissons","Eau","1 verre",0],["Sauces","Huile d'olive","1 c. à soupe (10 g)",90],["Sauces","Mayonnaise","1 c. à soupe (15 g)",105],["Sauces","Ketchup","1 c. à soupe (15 g)",18],["Sauces","Vinaigrette","1 c. à soupe (15 g)",70],["Sauces","Sauce blanche","1 portion (30 g)",120],["Sauces","Harissa","1 c. à café (5 g)",5]].map(([c,n,p,k])=>({c,n,p,k}));
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function eatBar(eaten,target){
+  if(target==null)return '';
+  const pct=Math.min(100,(eaten||0)/target*100),over=(eaten||0)>target,left=Math.round(target-(eaten||0));
+  return `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:6px"><span><b class="num" style="font-size:34px;color:${over?'var(--warn)':'var(--main)'}">${nf(Math.round(eaten||0),0)}</b> <span class="hint" style="margin:0">/ ${nf(Math.round(target/10)*10,0)} kcal</span></span><span class="hint" style="margin:0;text-align:right">${over?nf(-left,0)+' kcal en trop':'reste '+nf(left,0)+' kcal'}</span></div>
+  <div class="bar" style="height:14px;margin-top:8px"><span style="width:${pct}%;background:${over?'var(--warn)':'var(--main)'}"></span></div>`;
+}
+function eatTarget(e,w){const p=plan();if(!p||p.remaining<=0)return null;w=w||lastW()||70;return Math.max(floorK(w),burn(e,w).total-p.rate*1100)}
+function mealsHtml(e){
+  const it=e.items||{},rows=MEALS.map(k=>{const xs=it[k]||[],kc=e.kcal?.[k.toLowerCase()],txt=e[k.toLowerCase()];
+    if(!xs.length&&!kc&&!txt)return '';
+    const sum=xs.length?xs.reduce((a,x)=>a+x.k,0):kc;
+    return `<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><span><b style="color:var(--ink)">${esc(MEAL_NAME[k][0].toUpperCase()+MEAL_NAME[k].slice(1))}</b><small>${esc([...xs.map(x=>x.n),txt].filter(Boolean).join(', ')||'—')}</small></span><b>${sum?nf(sum,0):''}</b></div>`}).join('');
+  return rows||'<p class="hint" style="margin:0">Rien de noté pour l\'instant.</p>';
+}
 function mealK(){const v=MEALS.map(k=>num($('fK'+k).value));return v.some(x=>x!=null)?v.reduce((a,b)=>a+(b||0),0):null}
 function paintItems(){
   for(const k of MEALS){const it=form.items[k]||[],sum=it.reduce((a,x)=>a+x.k,0);
@@ -874,8 +891,8 @@ $('fcSave').addEventListener('click',async()=>{
 });
 function live(){
   const d=draft(),b=burn(d,d.weight),tot=mealK();
-  $('kTot').textContent=tot==null?'—':nf(tot,0)+' kcal';
-  {const p=plan(),w=d.weight||lastW()||70;if(tot!=null&&p&&p.remaining>0){const eat=Math.max(floorK(w),b.total-p.rate*1100),r=Math.round(eat-tot);$('kLeft').textContent=r>=0?'Il te reste environ '+nf(r,0)+' kcal pour aujourd\'hui.':'Environ '+nf(-r,0)+' kcal au-dessus de ton repère du jour.'}else $('kLeft').textContent=tot==null?'Note les calories de chaque repas : le total se fait tout seul.':''}
+  {const tg=eatTarget(d,d.weight);$('kTot').innerHTML=tg!=null?eatBar(tot||0,tg):(tot==null?'—':nf(tot,0)+' kcal')}
+  $('kLeft').textContent=tot==null?'Ajoute tes aliments : le total se fait tout seul.':'';
   $('liveK').textContent=nf(b.total,0)+' kcal';
   $('stW').textContent=d.weight?kg(d.weight):'';
   $('stS').textContent=[d.steps?nf(d.steps,0)+' pas':'',d.sessions.length?d.sessions.length+' séance'+(d.sessions.length>1?'s':''):''].filter(Boolean).join(' · ');
@@ -1164,7 +1181,7 @@ function renderLog(){
   $('journalList').innerHTML=list.map(e=>{const ss=sessOf(e),b=burn(e,e.weight);return `<details class="entry"><summary><span>${esc(fmtDay(e.date))}<br><small>${nf(b.total,0)} kcal dépensées${e.steps?' · '+nf(e.steps,0)+' pas':''}</small></span><span>${e.weight?esc(kg(e.weight)):''}</span></summary><div class="body">
     ${photoSrc(e)?`<img src="${esc(photoSrc(e))}" alt="Photo du jour">`:''}
     ${ss.length?L('Sport :',ss.map(s=>s.type+' '+s.min+' min').join(', ')):''}
-    ${L('Matin :',e.matin)}${L('Midi :',e.midi)}${L('Soir :',e.soir)}${L('Grignotages :',e.coll)}${e.kcalIn?L('Mangé :',nf(e.kcalIn,0)+' kcal'):''}
+    <div class="items" style="margin:8px 0">${mealsHtml(e)}</div>${e.kcalIn?L('Total mangé :',nf(e.kcalIn,0)+' kcal'):''}
     ${e.why?.length?L('Mangé par :',e.why.join(', ')):''}${L('Sommeil :',e.sleep?nf(e.sleep)+' h':'')}${L('Eau :',e.water?e.water+' verres':'')}
     ${L('Pensées :',e.thoughts)}${L('Victoire :',e.win)}
     <div class="g2" style="margin-top:10px"><button type="button" data-edit="${esc(e.date)}">Modifier</button><button type="button" data-del="${esc(e.date)}">Supprimer</button></div>
@@ -1304,7 +1321,7 @@ async function cloudStart(){
 }
 
 /* =========== MISE À JOUR DE L'APPLI =========== */
-const APP_VERSION='2026-12-20m';
+const APP_VERSION='2026-12-20n';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){const bar=document.createElement('button');bar.type='button';bar.textContent='Nouvelle version disponible : toucher pour mettre à jour';
