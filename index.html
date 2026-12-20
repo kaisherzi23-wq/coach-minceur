@@ -259,8 +259,8 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
       <label for="fSteps">Nombre de pas</label>
       <input id="fSteps" type="number" inputmode="numeric" min="0" step="100" placeholder="Regarde ton téléphone ou ta montre">
       <div class="quick" id="stepQuick"></div>
-      <a id="stepSync" href="shortcuts://run-shortcut?name=Pas%20vers%20coach" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:12px;border:1px solid var(--line);border-radius:14px;color:var(--main);font-weight:600;text-decoration:none">↻ Récupérer mes pas de l'iPhone</a>
-      <p class="hint">Lance le raccourci « Pas vers coach », puis reviens ici : tes pas se mettent à jour.</p>
+      <a id="stepSync" href="shortcuts://run-shortcut?name=PasCoach" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:12px;border:1px solid var(--line);border-radius:14px;color:var(--main);font-weight:600;text-decoration:none">↻ Récupérer mes pas de l'iPhone</a>
+      <p class="hint">Lance le raccourci « PasCoach », puis reviens ici : tes pas se mettent à jour.</p>
       <p class="lab" style="margin-top:18px">Mes séances de sport</p>
       <div id="sessList"></div>
       <div class="add">
@@ -1143,7 +1143,7 @@ async function cloudStart(){
 }
 
 /* =========== MISE À JOUR DE L'APPLI =========== */
-const APP_VERSION='2026-12-20f';
+const APP_VERSION='2026-12-20g';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){const bar=document.createElement('button');bar.type='button';bar.textContent='Nouvelle version disponible : toucher pour mettre à jour';
