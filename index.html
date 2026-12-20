@@ -1196,15 +1196,19 @@ function drawChart(){
   /* étiquettes compactes, sans cadre, avec un contour sombre pour rester lisibles */
   const labels=[],free=(lx,ly,wd,hd)=>!labels.some(L=>lx<L.x+L.w&&lx+wd>L.x&&ly<L.y+L.h&&ly+hd>L.y)&&lx>=P.l-4&&lx+wd<=W-2&&ly>=0&&ly+hd<=H-P.b+2;
   const cut=t=>t.length>34?t.slice(0,33)+'…':t;
+  function txtAt(lx,ly,wd,fs,t1,t2,c,cx){
+    const left=lx+wd<=cx+1,ax=left?lx+wd:Math.abs(lx+wd/2-cx)<2?lx+wd/2:lx,an=left?'end':Math.abs(lx+wd/2-cx)<2?'middle':'start';
+    return `<text x="${ax}" y="${ly+fs}" text-anchor="${an}" font-size="${fs}" font-weight="700" fill="${c}" stroke="var(--card)" stroke-width="4" paint-order="stroke">${esc(t1)}</text>`+(t2?`<text x="${ax}" y="${ly+fs+13}" text-anchor="${an}" font-size="10.5" fill="var(--mute)" stroke="var(--card)" stroke-width="4" paint-order="stroke">${esc(t2)}</text>`:'');
+  }
   function label(cx,cy,t1,t2,c,opts={}){
     const fs=opts.small?11:13,wd=Math.max(t1.length*fs*.55,(t2||'').length*5.6)+4,hd=t2?28:15;
-    const tries=opts.below?[[6,8],[-wd-6,8],[6,-hd-8],[-wd-6,-hd-8],[-wd/2,-hd-14],[-wd-12,-hd/2],[-wd-12,-hd-10],[-wd-12,-hd-24],[-wd/2,-hd-30],[-wd-12,-hd-40]]:[[-wd-10,-hd/2],[10,-hd/2],[8,-hd-6],[-wd-8,-hd-6],[8,6],[-wd-8,6],[-wd/2,-hd-12],[-wd/2,12],[-wd-10,6],[-wd-10,-hd-8]];
+    const tries=opts.small?[[6,2],[-wd-6,-hd-2],[6,-hd-2],[-wd-6,2]]:opts.end?[[-wd/2,-hd-12],[-wd/2,12],[-wd-10,-hd-4],[-wd-10,6],[10,-hd-4],[10,6]]:opts.below?[[6,8],[-wd-6,8],[6,-hd-8],[-wd-6,-hd-8],[-wd/2,-hd-14],[-wd-12,-hd/2],[-wd-12,-hd-10],[-wd-12,-hd-24],[-wd/2,-hd-30],[-wd-12,-hd-40]]:[[-wd-10,-hd/2],[10,-hd/2],[8,-hd-6],[-wd-8,-hd-6],[8,6],[-wd-8,6],[-wd/2,-hd-12],[-wd/2,12],[-wd-10,6],[-wd-10,-hd-8]];
     for(const [dx,dy] of tries){const lx=cx+dx,ly=cy+dy;
       if(free(lx,ly,wd,hd)){labels.push({x:lx,y:ly,w:wd,h:hd});
-        return `<text x="${lx}" y="${ly+fs}" font-size="${fs}" font-weight="700" fill="${c}" stroke="var(--card)" stroke-width="4" paint-order="stroke">${esc(t1)}</text>`+(t2?`<text x="${lx}" y="${ly+fs+13}" font-size="10.5" fill="var(--mute)" stroke="var(--card)" stroke-width="4" paint-order="stroke">${esc(t2)}</text>`:'')}}
+        return txtAt(lx,ly,wd,fs,t1,t2,c,cx)}}
     if(opts.small)return '';
     const lx=Math.max(P.l,Math.min(W-wd-2,cx-wd-10)),ly=cy-hd/2;labels.push({x:lx,y:ly,w:wd,h:hd});
-    return `<text x="${lx}" y="${ly+fs}" font-size="${fs}" font-weight="700" fill="${c}" stroke="var(--card)" stroke-width="4" paint-order="stroke">${esc(t1)}</text>`+(t2?`<text x="${lx}" y="${ly+fs+13}" font-size="10.5" fill="var(--mute)" stroke="var(--card)" stroke-width="4" paint-order="stroke">${esc(t2)}</text>`:'');
+    return txtAt(lx,ly,wd,fs,t1,t2,c,cx);
   }
   const lw=w[w.length-1];let dots='',txt='';
   const pt=(cx,cy,c,r,shape)=>shape==='d'?`<rect x="${cx-r}" y="${cy-r}" width="${2*r}" height="${2*r}" rx="1.5" transform="rotate(45 ${cx} ${cy})" fill="var(--card)" stroke="${c}" stroke-width="2.5"/>`:`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}" stroke="var(--card)" stroke-width="2"/>`;
@@ -1212,16 +1216,16 @@ function drawChart(){
   const nowX=x(lw.date),nowY=y(f(lw.weight));dots+=pt(nowX,nowY,'var(--main)',6.5);txt+=label(nowX,nowY,isB?nf(f(lw.weight)):kg(lw.weight),'moi','var(--main)');
   /* 2. mes dates (rose) : losanges + arrivée */
   if(amb)amb.slice(1).forEach(q=>{const cx=x(q.date),cy=y(f(q.w));
-    if(q.final){dots+=pt(cx,cy,'var(--amb)',7);txt+=label(cx,cy,isB?nf(f(q.w)):kg(q.w),'mes dates · '+fmtD(q.date),'var(--amb)')}
+    if(q.final){dots+=pt(cx,cy,'var(--amb)',7);txt+=label(cx,cy,isB?nf(f(q.w)):kg(q.w),'mes dates · '+fmtD(q.date),'var(--amb)',{end:true})}
     else{dots+=pt(cx,cy,'var(--amb)',8,'d');txt+=label(cx,cy,isB?nf(f(q.w)):kg(q.w),cut(q.mine.name||fmtD(q.date)),'var(--amb)')}});
   /* 1. objectifs de base (bleu) : arrivée + un point par mois */
   if(path.length>1){
-    const cx=x(p.finish),cy=y(f(g));dots+=pt(cx,cy,'var(--classic)',7);txt+=label(cx,cy,isB?nf(f(g)):kg(g),'base · '+fmtD(p.finish),'var(--classic)',{below:true});
+    const cx=x(p.finish),cy=y(f(g));dots+=pt(cx,cy,'var(--classic)',7);txt+=label(cx,cy,isB?nf(f(g)):kg(g),'base · '+fmtD(p.finish),'var(--classic)',{end:true});
     const n=Math.max(1,Math.round(diffDays(today(),p.finish)/30.4));
     for(let i=1;i<n;i++){const d=addDays(today(),Math.round(diffDays(today(),p.finish)*i/n)),v=planAt(d),px=x(d),py=y(f(v));
       dots+=pt(px,py,'var(--classic)',4);txt+=label(px,py,isB?nf(f(v)):nf(v,0),'','var(--classic)',{small:true,below:true})}
   }
-  if(proj){const cx=x(proj.to),cy=y(f(proj.w1));dots+=`<circle cx="${cx}" cy="${cy}" r="6" fill="var(--card)" stroke="var(--main)" stroke-width="2.5"/>`;txt+=label(cx,cy,isB?nf(f(proj.w1)):kg(proj.w1),'à ce rythme','var(--main)')}
+  if(proj){const cx=x(proj.to),cy=y(f(proj.w1));dots+=`<circle cx="${cx}" cy="${cy}" r="6" fill="var(--card)" stroke="var(--main)" stroke-width="2.5"/>`;txt+=label(cx,cy,isB?nf(f(proj.w1)):kg(proj.w1),'à ce rythme','var(--main)',{end:true})}
   s+=dots+txt;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
   $('legend').innerHTML=`<span><i style="border-top:4px solid var(--classic)"></i>1. Objectifs de base</span><span><i style="border-top:4px solid var(--amb)"></i>2. Mes dates</span><span><i style="border-top:5px solid var(--main)"></i>3. Mon poids réel</span>`+(proj?`<span><i style="border-top:3px dotted var(--main)"></i>À ce rythme</span>`:'')+
@@ -1382,7 +1386,7 @@ async function cloudStart(){
 }
 
 /* =========== MISE À JOUR DE L'APPLI =========== */
-const APP_VERSION='2026-12-20u';
+const APP_VERSION='2026-12-20v';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){const bar=document.createElement('button');bar.type='button';bar.textContent='Nouvelle version disponible : toucher pour mettre à jour';
