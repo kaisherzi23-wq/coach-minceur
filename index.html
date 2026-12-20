@@ -186,6 +186,12 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .tip{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.tip:first-child{border-top:0;padding-top:4px}.tic{flex:0 0 34px;text-align:center;font-size:26px;line-height:1.2}.tip>div{min-width:0;flex:1}.tip b{display:block;font-size:17px;margin-bottom:4px}.tip p{margin:0;font-size:15px;line-height:1.45}.tip small{display:block;color:var(--mute);font-size:12px;margin-top:6px}
 .linkb{background:none;border:0;color:var(--mute);text-decoration:underline;padding:8px 0 0;min-height:32px;font-size:13px}
 .tool{margin-top:12px;background:#1f2a10;border:1px solid #3d5a12;border-radius:14px;padding:12px 14px}.tool b{color:var(--main);font-size:15px}.tool p{margin:6px 0 0;font-size:15px;line-height:1.45}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.qb{min-height:36px;padding:6px 12px;border-radius:18px;font-size:14px;border:1px solid color-mix(in srgb,var(--mc) 55%,transparent);color:var(--mc);background:transparent}.qb.same{background:color-mix(in srgb,var(--mc) 16%,transparent);font-weight:600}
+.plan{border-top:1px solid var(--line);padding:10px 0}.plan p{margin:0;font-size:15px;line-height:1.45}.planrow{display:flex;align-items:center;gap:8px;margin-top:8px}.planrow .hint{flex:1;margin:0}.planrow button{min-height:36px;padding:4px 12px}
+.rdv{white-space:pre-wrap;font-family:inherit;font-size:14px;background:#0f0f11;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;line-height:1.5}
+.phase{margin:6px 0 12px}
+.nonum-bar{display:flex;justify-content:flex-end;margin:-4px 0 8px}.nonum-bar button{min-height:36px;padding:4px 14px;font-size:14px}
+body.nonum .num,body.nonum #heroTitle,body.nonum .trackl,body.nonum #heroTrend,body.nonum #kNum,body.nonum #kBudget,body.nonum #weekOut,body.nonum #wkHero,body.nonum .mk,body.nonum .item b,body.nonum #kTot,body.nonum #kLeft,body.nonum #chart,body.nonum #hW,body.nonum #hWsub,body.nonum #hBmi,body.nonum .rk,body.nonum .lvbar,body.nonum #liveK,body.nonum .eatbar,body.nonum #hSteps{filter:blur(9px);pointer-events:none;user-select:none}
 .wkhero{text-align:center;margin:4px 0 14px}.wkhero .num{font-size:48px;color:var(--main);display:block;line-height:1.1}.wkhero small{color:var(--mute);font-size:14px}
 .chip{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:600;background:var(--soft);color:var(--main)}
 .budget{background:var(--soft);border:1px solid #3a4614;border-radius:16px;padding:14px;margin-top:14px}
@@ -217,12 +223,25 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
     <button type="button" class="cta" style="margin-top:14px" data-go="day">Saisir ma journée</button>
     <button type="button" id="goThoughts" style="margin-top:8px;width:100%;min-height:48px">Écrire mes pensées du jour</button>
   </div>
+  <div class="nonum-bar"><button type="button" id="noNum" aria-pressed="false">Masquer les chiffres</button></div>
   <div class="card coach" id="hCoach">
     <h2 style="margin:0 0 4px">Mon coach</h2>
     <p class="hint" style="margin:0 0 10px">Ce que tes notes des 4 dernières semaines montrent, et ce que la science conseille.</p>
     <div id="coachTop"></div>
     <details id="coachMoreBox"><summary class="bdmore">Tous les conseils</summary><div id="coachMore"></div></details>
+    <details id="plansBox"><summary class="bdmore">Mes plans « si… alors… »</summary>
+      <p class="hint" style="margin:4px 0 10px">Relie une situation à une action, avec un plan B. Ça marche mieux qu'une bonne résolution.</p>
+      <div id="plansList"></div>
+      <label for="plSi">Si…</label><input id="plSi" placeholder="je suis stressé en rentrant du travail">
+      <label for="plAlors" style="margin-top:8px">Alors je…</label><input id="plAlors" placeholder="marche 10 minutes avant d'entrer">
+      <label for="plB" style="margin-top:8px">Plan B (facultatif)</label><input id="plB" placeholder="s'il pleut, je bois un thé au calme">
+      <button type="button" id="plAdd" style="margin-top:10px;width:100%;min-height:44px">Ajouter ce plan</button>
+    </details>
     <details><summary class="bdmore">Comprendre mon corps</summary><div id="coachLearn"></div></details>
+    <button type="button" id="rdvBtn" style="width:100%;min-height:44px;margin-top:12px">Préparer mon rendez-vous médical</button>
+    <div id="rdvBox" class="hidden"><label for="rdvQ" style="margin-top:12px">Ma question pour le soignant (facultatif)</label><textarea id="rdvQ" rows="2"></textarea>
+      <pre id="rdvTxt" class="rdv"></pre><div class="g2"><button type="button" class="cta" id="rdvShare">Partager</button><button type="button" id="rdvCopy">Copier</button></div>
+      <p class="hint">Rien n'est envoyé sans ton action. Tu choisis à qui tu le donnes.</p></div>
   </div>
   <div class="card" id="hBadges">
     <div class="bdtop"><div class="streak"><span class="fl">🔥</span><span><b id="bStreak">0</b><small id="bStreakL">jour d'affilée</small></span></div><div class="streak"><span class="fl">🏅</span><span><b id="bCount">0</b><small id="bCountL">badges</small></span></div></div>
@@ -337,24 +356,28 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
         <div class="mcard" style="--mc:#FFC94D">
           <div class="mhead"><span class="mdot"></span><b>Petit-déjeuner</b><span class="mk" id="mkMatin">0 kcal</span></div>
           <div class="items" id="itMatin"></div>
+          <div class="quick" id="qkMatin"></div>
           <button type="button" class="addfood" data-meal="Matin">+ Ajouter au petit-déjeuner</button>
           <textarea id="fMatin" class="hidden"></textarea><input id="fKMatin" type="hidden">
         </div>
         <div class="mcard" style="--mc:#38BDF8">
           <div class="mhead"><span class="mdot"></span><b>Déjeuner</b><span class="mk" id="mkMidi">0 kcal</span></div>
           <div class="items" id="itMidi"></div>
+          <div class="quick" id="qkMidi"></div>
           <button type="button" class="addfood" data-meal="Midi">+ Ajouter au déjeuner</button>
           <textarea id="fMidi" class="hidden"></textarea><input id="fKMidi" type="hidden">
         </div>
         <div class="mcard" style="--mc:#B388FF">
           <div class="mhead"><span class="mdot"></span><b>Dîner</b><span class="mk" id="mkSoir">0 kcal</span></div>
           <div class="items" id="itSoir"></div>
+          <div class="quick" id="qkSoir"></div>
           <button type="button" class="addfood" data-meal="Soir">+ Ajouter au dîner</button>
           <textarea id="fSoir" class="hidden"></textarea><input id="fKSoir" type="hidden">
         </div>
         <div class="mcard" style="--mc:#9A9AA2">
           <div class="mhead"><span class="mdot"></span><b>Grignotages</b><span class="mk" id="mkColl">0 kcal</span></div>
           <div class="items" id="itColl"></div>
+          <div class="quick" id="qkColl"></div>
           <button type="button" class="addfood" data-meal="Coll">+ Ajouter au grignotage</button>
           <textarea id="fColl" class="hidden"></textarea><input id="fKColl" type="hidden">
         </div>
@@ -516,6 +539,7 @@ ul.lv{padding-left:20px;margin:8px 0 0}ul.lv li{margin:6px 0}
 
   <div class="card">
     <h2>Mon plan, semaine après semaine</h2>
+    <div class="phase" id="phaseBox"></div>
     <p class="hint" style="margin-top:0">Chaque lundi, les kilos à perdre par semaine sont recalculés selon ta vraie progression.</p>
     <div id="weeklyOut"></div>
     <div class="g2" style="margin-top:14px"><button type="button" id="editGoals">Modifier mes objectifs</button><button type="button" id="resetBase">Repartir de zéro</button></div>
@@ -770,7 +794,7 @@ function coachData(){
   return {L,win,last7,why};
 }
 function coachInsights(){
-  const {L,win,last7,why}=coachData(),out=[],w=lastW(),sw=smoothW(),add=(prio,ic,title,text,src)=>out.push({prio,ic,title,text,src});
+  const {L,win,last7,why}=coachData(),out=[],w=lastW(),sw=smoothW(),mute=profile.coachMute||{},SAFE=['Tu perds très vite','Tu manges trop peu','Les pertes de contrôle'],add=(prio,ic,title,text,src)=>{if(!SAFE.includes(title)&&mute[title]&&mute[title]>today())return;out.push({prio,ic,title,text,src})};
   if(!L.length)return [{prio:1,ic:'👋',title:'Bienvenue',text:'Note ton poids, tes repas et ce que tu ressens pendant quelques jours : ton coach pourra alors te donner des conseils faits pour toi.',src:''}];
   const tAt=d=>{const o=[...sw].reverse().find(x=>x.date<=d);return o?o.t:null};
   const tNow=sw.length?sw[sw.length-1].t:null,t14=tAt(addDays(today(),-14)),t21=tAt(addDays(today(),-21));
@@ -778,7 +802,7 @@ function coachInsights(){
   if(tNow&&t14&&sw.length>=3){const wk=(t14-tNow)/2;if(wk>Math.max(1,tNow*0.01))add(100,'⚠️','Tu perds très vite',`Ta tendance baisse d'environ ${nf(wk)} kg par semaine. Au-delà de 1 % de ton poids par semaine, le corps perd aussi du muscle et le risque de calculs biliaires augmente. Mange jusqu'à ton objectif du jour, ne descends pas en dessous.`,'HAS, études sur la perte rapide')}
   /* 2. restriction */
   const under=last7.filter(e=>e.kcalIn&&e.kcalIn<floorK(e.weight||w)*0.85).length;
-  if(under>=3)add(95,'🍽️','Tu manges trop peu',`${under} jours cette semaine sous ${nf(Math.round(floorK(w)*0.85/10)*10,0)} kcal. Trop se priver relance la faim, le grignotage et les craquages : c'est le premier piège des régimes. Ajoute un féculent complet, un laitage ou un fruit.`,'Thérapie TCC-E, recommandations HAS');
+  if(under>=3)add(95,'🍽️','Tu manges trop peu',`${under} jours cette semaine sous ${nf(Math.round(floorK(w)*0.85/10)*10,0)} kcal. Trop se priver relance la faim, les envies et les pertes de contrôle : c'est le premier piège des régimes. Ajoute un féculent complet, un laitage ou un fruit.`,'Thérapie TCC-E, recommandations HAS');
   /* 3. perte de contrôle */
   const lc=why['Perte de contrôle']||0;
   if(lc>=2)add(98,'🤝','Les pertes de contrôle',`Tu as noté ${lc} pertes de contrôle en 4 semaines. Ça touche environ 1 personne sur 4 en forte obésité, et ce n'est pas un manque de volonté. Une thérapie spécialisée (TCC) arrête les crises chez environ 1 personne sur 2. La HAS recommande d'en parler à son médecin : c'est une vraie piste, pas un échec.`,'HAS, TCC-E (Fairburn)');
@@ -789,11 +813,12 @@ function coachInsights(){
   /* 5. régularité des repas */
   const meals=last7.filter(e=>Object.values(e.items||{}).some(a=>a.length));
   const noBk=meals.filter(e=>!(e.items?.Matin||[]).length).length;
-  if(meals.length>=4&&noBk>=Math.ceil(meals.length/2))add(70,'☕','Le petit-déjeuner',`Pas de petit-déj noté ${noBk} jours sur ${meals.length}. 8 personnes sur 10 qui gardent leur poids perdu prennent un petit-déjeuner chaque jour, et des repas réguliers calment la faim de fin de journée.`,'Registre NWCR, TCC-E');
+  const evening=last7.filter(e=>(e.items?.Coll||[]).length||(e.why||[]).includes('Perte de contrôle')).length;
+  if(meals.length>=4&&noBk>=Math.ceil(meals.length/2)&&evening>=2)add(62,'☕','Matin léger, soirée difficile ?',`Pas de petit-déj noté ${noBk} jours, et ${evening} soirées avec grignotage ou perte de contrôle. Sauter le petit-déjeuner n'est pas un problème en soi. Mais si tu as très faim en fin de journée, essaie une semaine un petit-déj ou une collation vers 16 h, et compare comment tu te sens.`,'BMJ 2019 (petit-déj), TCC-E (repas réguliers)');
   /* 6. émotions */
   const emo=['Stress','Envie','Ennui','Fatigue','Tristesse'].map(k=>[k,why[k]||0]).sort((a,b)=>b[1]-a[1]);
   const emoTot=emo.reduce((a,x)=>a+x[1],0);
-  if(emo[0][1]>=3)add(75,'🧠','Ton déclencheur n°1 : '+emo[0][0].toLowerCase(),`Tu as mangé ${emo[0][1]} fois par ${emo[0][0].toLowerCase()} en 4 semaines. `+WHY_TOOL[emo[0][0]][1],'Pleine conscience (MB-EAT), TCD');
+  if(emo[0][1]>=3)add(75,'🧠','Ton déclencheur n°1 : '+emo[0][0].toLowerCase(),`Tu as mangé ${emo[0][1]} fois par ${emo[0][0].toLowerCase()} en 4 semaines. `+WHY_TOOL[emo[0][0]][1]+((profile.plans||[]).length?'':' Tu peux aussi te préparer un plan « si… alors… » juste en dessous.'),'Pleine conscience (MB-EAT), TCD, intentions de mise en œuvre');
   if(emoTot>=6&&(why['Faim']||0)<emoTot/2)add(65,'🔎','Faim du corps ou faim de la tête ?',`${emoTot} fois sur 4 semaines, tu as mangé pour une émotion plutôt que par faim. Avant de manger, demande-toi : « Est-ce que je mangerais une pomme, là ? » Si non, c'est souvent la tête qui a faim.`,'Alimentation intuitive');
   /* 7. moral */
   const lowMood=win.filter(e=>e.mood&&e.mood<=2).length;
@@ -807,6 +832,9 @@ function coachInsights(){
   /* 10. sommeil */
   const sl=last7.map(e=>e.sleep).filter(Boolean),avgSl=sl.length>=3?sl.reduce((a,b)=>a+b)/sl.length:null;
   if(avgSl!=null&&avgSl<6.5)add(58,'😴','Le sommeil',`${nf(avgSl)} h par nuit en moyenne. Dormir moins de 7 h augmente la faim et le stress. Essaie de te coucher 30 minutes plus tôt cette semaine.`,'Axe du stress (cortisol)');
+  /* 10b. fatigue malgré le sommeil : penser à l'apnée */
+  const tired=win.filter(e=>e.energy&&e.energy<=2&&(!e.sleep||e.sleep>=7)).length;
+  if(tired>=8)add(82,'😮‍💨','Fatigué même après une nuit complète',`Tu t'es senti très fatigué ${tired} jours en 4 semaines, même en dormant assez. Si tu ronfles ou si on t'a vu arrêter de respirer la nuit, parles-en à ton médecin : l'apnée du sommeil est fréquente et se soigne. Ton téléphone ne peut pas la diagnostiquer.`,'Assurance Maladie, HAS');
   /* 11. pesée régulière */
   const lastWd=[...L].reverse().find(e=>e.weight);
   if(lastWd&&diffDays(lastWd.date,today())>=8)add(62,'⚖️','Une pesée par semaine',`Ta dernière pesée date du ${fmtD(lastWd.date)}. 3 personnes sur 4 qui gardent leur poids perdu se pèsent au moins une fois par semaine : c'est un repère, pas un jugement.`,'Registre NWCR');
@@ -817,9 +845,11 @@ function coachInsights(){
   if(tNow&&t21&&sw.filter(o=>o.date>=addDays(today(),-21)).length>=3&&t21-tNow<0.3&&w>profile.goal)add(66,'🧱','Un palier, c\'est normal',`Ta tendance bouge peu depuis 3 semaines. Quand on maigrit, le corps se défend : le métabolisme ralentit et la faim augmente. Ce n'est pas un échec. Garde tes habitudes, ajoute du renforcement musculaire, et vérifie que tu notes bien tout.`,'NEJM 2011, Obesity 2016');
   /* 14. reprise */
   if(tNow&&t14&&tNow-t14>1)add(72,'🔄','Ta tendance remonte',`+${nf(tNow-t14)} kg en 2 semaines. Pas de panique ni de régime strict : c'est la privation qui fait rebondir. Regarde ce qui t'a fait manger ces jours-là, et reprends un rythme de 3 repas.`,'Autocompassion, TCC-E');
+  /* 14b. stabilisation : zone de vigilance douce */
+  if(profile.phase==='maintien'&&profile.maintRef&&sw.length){const ref=profile.maintRef,a=tAt(addDays(today(),-7));if(tNow>ref*1.02&&a&&a>ref*1.02)add(78,'🧭','Petit point de stabilisation',`Ta tendance est au-dessus de ${kg(ref*1.02)} depuis 2 semaines. Rien de grave. Quelque chose a changé récemment (horaires, fatigue, moral, soutien) ? Reprends 4 jours de notes complètes et regarde tes portions et tes pas.`,'STOP Regain (NEJM 2006), BMJ 2014')}
   /* 15. parcours de soins */
   const bm=bmiOf(w);
-  if(bm&&bm>=35&&!profile.hideCare)add(bm>=40?50:40,'🏥','Un accompagnement existe',`Avec un IMC de ${nf(bm)}, la HAS recommande un suivi par une équipe spécialisée (médecin, diététicien, psychologue, activité physique), par exemple dans un Centre spécialisé de l'obésité. Depuis le 15 juin 2026, certains traitements peuvent être remboursés sous conditions, sur décision d'un médecin spécialiste. Parles-en à ton médecin traitant.`,'HAS 2024, Assurance maladie');
+  if(bm&&bm>=35)add(bm>=40?50:40,'🏥','Un accompagnement existe',`Avec un IMC de ${nf(bm)}, la HAS recommande un suivi par une équipe spécialisée (médecin, diététicien, psychologue, activité physique), par exemple dans un Centre spécialisé de l'obésité. Depuis le 15 juin 2026, certains traitements peuvent être remboursés sous conditions, sur décision d'un médecin spécialiste. Parles-en à ton médecin traitant.`,'HAS 2024, Assurance maladie');
   if(!out.filter(x=>x.prio>=55).length)add(45,'🌟','Tu es sur la bonne voie','Rien d\'inquiétant dans tes notes. Continue : repas réguliers, une pesée par semaine, bouger chaque jour et noter ce que tu ressens.','NWCR, Look AHEAD');
   return out.sort((a,b)=>b.prio-a.prio);
 }
@@ -832,17 +862,59 @@ const LEARN=[
   ['Le regard des autres','Les remarques sur le poids augmentent le stress et l\'envie de manger : elles n\'aident jamais. Tu as le droit de t\'en protéger et d\'être bienveillant avec toi-même.'],
   ['Les traitements médicaux','Des médicaments récents aident beaucoup en cas de forte obésité, mais le poids revient souvent quand on les arrête. Ils se décident avec un médecin, et les habitudes (alimentation, muscles, sommeil) restent indispensables.']
 ];
+function renderPlans(){
+  const P=profile.plans||[];
+  $('plansList').innerHTML=P.length?P.map((p,i)=>`<div class="plan"><p><b>Si</b> ${esc(p.si)}, <b>alors</b> ${esc(p.alors)}.${p.b?`<br><small>Plan B : ${esc(p.b)}</small>`:''}</p>
+    <div class="planrow"><span class="hint">Ça vient tout seul ?</span><button type="button" data-plok="${i}" aria-pressed="${p.auto?'true':'false'}">${p.auto?'Oui ✓':'Pas encore'}</button><button type="button" data-plrm="${i}" aria-label="Supprimer ce plan">✕</button></div></div>`).join(''):'<p class="hint">Aucun plan pour l\'instant.</p>';
+}
+document.addEventListener('click',e=>{
+  if(e.target.id==='plAdd'){const si=$('plSi').value.trim(),al=$('plAlors').value.trim();if(!si||!al)return;profile.plans=[...(profile.plans||[]),{si,alors:al,b:$('plB').value.trim(),d:today()}];$('plSi').value=$('plAlors').value=$('plB').value='';saveProfile().catch(()=>{});renderPlans();return}
+  const r=e.target.closest('[data-plrm]');if(r){profile.plans=(profile.plans||[]).filter((_,i)=>i!==+r.dataset.plrm);saveProfile().catch(()=>{});renderPlans();return}
+  const o=e.target.closest('[data-plok]');if(o){const p=(profile.plans||[])[+o.dataset.plok];if(p){p.auto=!p.auto;saveProfile().catch(()=>{});renderPlans()}}
+});
+function maintRef(){const sw=smoothW();if(!sw.length)return null;const pts=[];for(let i=0;i<4;i++){const d=addDays(profile.phaseFrom||today(),-7*i),o=[...sw].reverse().find(x=>x.date<=d);if(o)pts.push(o.t)}pts.sort((a,b)=>a-b);return pts.length?pts[Math.floor(pts.length/2)]:null}
+function renderPhase(){
+  const m=profile.phase==='maintien',ref=m?(profile.maintRef||maintRef()):null;
+  $('phaseBox').innerHTML=m?`<div class="alert good">Tu es en <b>stabilisation</b> depuis le ${esc(fmtLong(profile.phaseFrom))}. Ton « à manger » couvre ta dépense, sans déficit. Ton poids de référence : <b>${esc(kg(ref))}</b>. Le coach te propose un point si ta tendance dépasse ${esc(kg(ref*1.02))} pendant 2 semaines.</div><button type="button" id="phaseOff" style="width:100%;min-height:44px">Reprendre la perte de poids</button>`
+    :`<p class="hint" style="margin:0 0 8px">Besoin d'une pause ou d'un palier voulu ? Tu peux stabiliser à tout moment : l'appli arrête de chercher un déficit et garde tes habitudes.</p><button type="button" id="phaseOn" style="width:100%;min-height:44px">Passer en stabilisation</button>`;
+}
+document.addEventListener('click',e=>{
+  if(e.target.id==='phaseOn'){profile.phase='maintien';profile.phaseFrom=today();profile.maintRef=maintRef();saveProfile().catch(()=>{});renderAll();return}
+  if(e.target.id==='phaseOff'){profile.phase='perte';saveProfile().catch(()=>{});renderAll()}
+});
+function rdvText(){
+  const from=addDays(today(),-27),L=sorted().filter(e=>e.date>=from),sw=smoothW(),t0=[...sw].reverse().find(o=>o.date<=from),t1=sw[sw.length-1];
+  const avg=k=>{const v=L.map(e=>e[k]).filter(Boolean);return v.length?v.reduce((a,b)=>a+b)/v.length:null};
+  const why={};L.forEach(e=>(e.why||[]).forEach(x=>why[x]=(why[x]||0)+1));
+  const sport=L.flatMap(sessOf),q=$('rdvQ').value.trim(),bm=bmiOf(lastW());
+  const lines=[`Bilan des 4 dernières semaines (${fmtD(from)} → ${fmtD(today())})`,'',
+    `Poids (tendance lissée) : ${t1?kg(t1.t):'—'}${t0&&t1?` (${t1.t-t0.t<=0?'−':'+'}${nf(Math.abs(t1.t-t0.t))} kg)`:''}${bm?` · IMC ${nf(bm)}`:''}`,
+    `Jours notés : ${L.length}/28`,
+    `Pas par jour : ${avg('steps')?nf(avg('steps'),0):'—'} · Sport : ${sport.reduce((a,s)=>a+s.min,0)} min (${sport.length} séances, dont ${sport.filter(s=>/Musculation|Renforcement/.test(s.type)).length} de renforcement)`,
+    `Sommeil moyen : ${avg('sleep')?nf(avg('sleep'))+' h':'—'} · Énergie : ${avg('energy')?nf(avg('energy'))+'/5':'—'} · Humeur : ${avg('mood')?nf(avg('mood'))+'/5':'—'}`,
+    `Pourquoi j'ai mangé : ${Object.entries(why).sort((a,b)=>b[1]-a[1]).map(([k,n])=>k+' ('+n+')').join(', ')||'—'}`,
+    ...(why['Perte de contrôle']?[`Pertes de contrôle notées : ${why['Perte de contrôle']}`]:[]),
+    ...(q?['',`Ma question : ${q}`]:[])];
+  return lines.join('\n');
+}
+document.addEventListener('click',async e=>{
+  if(e.target.id==='rdvBtn'){$('rdvBox').classList.toggle('hidden');$('rdvTxt').textContent=rdvText();return}
+  if(e.target.id==='rdvShare'){const t=rdvText();try{if(navigator.share)await navigator.share({title:'Mon bilan',text:t});else{await navigator.clipboard.writeText(t);e.target.textContent='Copié ✓'}}catch(err){}return}
+  if(e.target.id==='rdvCopy'){try{await navigator.clipboard.writeText(rdvText());e.target.textContent='Copié ✓'}catch(err){}}
+});
+document.addEventListener('input',e=>{if(e.target.id==='rdvQ')$('rdvTxt').textContent=rdvText()});
 function renderCoach(){
-  const I=coachInsights(),card=x=>`<div class="tip"><span class="tic">${x.ic}</span><div><b>${esc(x.title)}</b><p>${esc(x.text)}</p>${x.src?`<small>Basé sur : ${esc(x.src)}</small>`:''}${x.title==='Un accompagnement existe'?'<button type="button" class="linkb" id="hideCare">Ne plus afficher</button>':''}</div></div>`;
+  renderPlans();
+  const I=coachInsights(),card=x=>`<div class="tip"><span class="tic">${x.ic}</span><div><b>${esc(x.title)}</b><p>${esc(x.text)}</p>${x.src?`<small>Basé sur : ${esc(x.src)}</small>`:''}${['Tu perds très vite','Tu manges trop peu','Les pertes de contrôle','Bienvenue','Tu es sur la bonne voie'].includes(x.title)?'':`<button type="button" class="linkb" data-mute="${esc(x.title)}">Pas pour moi en ce moment</button>`}</div></div>`;
   $('coachTop').innerHTML=I.slice(0,2).map(card).join('');
   $('coachMore').innerHTML=I.length>2?I.slice(2).map(card).join(''):'<p class="hint">Pas d\'autre conseil pour l\'instant.</p>';
   $('coachMoreBox').classList.toggle('hidden',I.length<=2);
   $('coachLearn').innerHTML=LEARN.map(([t,x])=>`<div class="tip"><span class="tic">📘</span><div><b>${esc(t)}</b><p>${esc(x)}</p></div></div>`).join('')+'<p class="hint">Ces conseils ne remplacent pas un avis médical.</p>';
 }
-document.addEventListener('click',e=>{if(e.target.id==='hideCare'){profile.hideCare=1;saveProfile().catch(()=>{});renderCoach()}});
+document.addEventListener('click',e=>{const m=e.target.closest('[data-mute]');if(m){profile.coachMute={...(profile.coachMute||{}),[m.dataset.mute]:addDays(today(),30)};saveProfile().catch(()=>{});renderCoach()}});
 
 /* =========== BADGES ET SÉRIES =========== */
-function bestStreak(){const ds=sorted().map(e=>e.date);let best=0,n=0,prev=null;for(const d of ds){n=prev&&addDays(prev,1)===d?n+1:1;best=Math.max(best,n);prev=d}return best}
+function bestStreak(){const ds=sorted().map(e=>e.date);let best=0,n=0,prev=null;for(const d of ds){n=prev&&(addDays(prev,1)===d||addDays(prev,2)===d)?n+1:1;best=Math.max(best,n);prev=d}return Math.max(best,streak())}
 function badgeDefs(){
   const L=sorted(),sw=smoothW(),start=profile.startWeight||sw[0]?.weight,minT=sw.length>1?Math.min(...sw.map(o=>o.t)):(sw[0]?.weight??null);
   const lost=start&&minT!=null?start-minT:0,bs=bestStreak(),maxSteps=Math.max(0,...L.map(e=>e.steps||0));
@@ -880,7 +952,7 @@ function renderBadges(){
     if(!first)showBadge(fresh[fresh.length-1],fresh.length);   /* la toute première fois, on range les badges déjà mérités sans feu d'artifice */
   }
   const st=streak(),own=B.filter(b=>b.ok);
-  $('bStreak').textContent=st;$('bStreakL').textContent=(st>1?'jours':'jour')+' d\'affilée';
+  $('bStreak').textContent=st;$('bStreakL').textContent=(st>1?'jours notés':'jour noté')+' · 1 oubli permis';
   $('bCount').textContent=own.length;$('bCountL').textContent=(own.length>1?'badges':'badge')+' sur '+B.length;
   const last=[...own].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,4);
   const next=B.filter(b=>!b.ok&&b.prog).slice(0,1)[0];
@@ -891,7 +963,8 @@ function renderBadges(){
 }
 function showBadge(b,n){$('bPopIc').textContent=b.ic;$('bPopT').textContent=b.n;$('bPopD').textContent=b.d+(n>1?` (et ${n-1} autre${n>2?'s':''})`:'');$('bPop').classList.remove('hidden')}
 $('bPopOk').addEventListener('click',()=>$('bPop').classList.add('hidden'));
-function streak(){let d=entries[today()]?today():addDays(today(),-1),n=0;while(entries[d]){n++;d=addDays(d,-1)}return n}
+/* série souple : un jour sans note est pardonné, deux jours de suite arrêtent la série */
+function streak(){let d=today(),n=0,miss=0;if(!entries[d])d=addDays(d,-1);for(let i=0;i<4000;i++){if(entries[d]){n++;miss=0}else{miss++;if(miss>=2)break}d=addDays(d,-1)}return n}
 
 /* =========== ASSISTANT DE DÉPART =========== */
 let suStep=0,suSex=null,suForced=false,suMs=[];
@@ -979,7 +1052,10 @@ async function setupNext(){
 }
 
 /* =========== ACCUEIL =========== */
+function applyNoNum(){const on=!!profile.noNumbers;document.body.classList.toggle('nonum',on);const b=$('noNum');if(b){b.setAttribute('aria-pressed',String(on));b.textContent=on?'Afficher les chiffres':'Masquer les chiffres'}}
+document.addEventListener('click',e=>{if(e.target.id==='noNum'){profile.noNumbers=!profile.noNumbers;saveProfile().catch(()=>{});applyNoNum()}});
 function renderHome(){
+  applyNoNum();
   try{renderBadges()}catch(e){}
   try{renderCoach()}catch(e){console.error(e)}
   {const r=recOfDay(),el=$('hRec');if(r)el.innerHTML=`<p class="rlab" style="margin-top:0">Idée de saison du jour</p><div class="rday"><span><b>${esc(r.n)}</b><small class="hint">${r.k} kcal la portion · ${esc(r.t)}</small></span><button type="button" id="recDayGo" style="min-height:44px;white-space:nowrap">Voir</button></div>`;else el.classList.add('hidden')}
@@ -1001,7 +1077,7 @@ function renderHome(){
   $('kLeg').innerHTML=`<div class="stack">${L.map(([,v,c])=>`<span style="width:${v/b.total*100}%;background:${c}"></span>`).join('')}</div>`+
     L.map(([n,v,c])=>`<div><span><i style="background:${c}"></i>${n}</span><b>${nf(v,0)}</b></div>`).join('');
   if(p&&p.remaining>0){
-    const def=p.rate*1100,eat=Math.max(floorK(w),b.total-def),diff=e.kcalIn?e.kcalIn-eat:null;
+    const eat=eatTarget(e,w),diff=e.kcalIn?e.kcalIn-eat:null;
     $('kBudget').innerHTML=`<span class="lab">Mangé aujourd'hui / à manger pour perdre ${esc(kg(p.rate))} par semaine</span>`+eatBar(e.kcalIn||0,eat)+
       '<p class="hint">Ton « à manger » monte quand tu marches ou fais du sport.</p>';
   }else $('kBudget').innerHTML='<span class="lab">Objectif atteint : mange à ta faim pour stabiliser.</span>';
@@ -1054,7 +1130,10 @@ function eatBar(eaten,target){
   return `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:6px"><span><b class="num" style="font-size:34px;color:${over?'var(--warn)':'var(--main)'}">${nf(Math.round(eaten||0),0)}</b> <span class="hint" style="margin:0">/ ${nf(Math.round(target/10)*10,0)} kcal</span></span><span class="hint" style="margin:0;text-align:right">${over?nf(-left,0)+' kcal en trop':'reste '+nf(left,0)+' kcal'}</span></div>
   <div class="bar" style="height:14px;margin-top:8px"><span style="width:${pct}%;background:${over?'var(--warn)':'var(--main)'}"></span></div>`;
 }
-function eatTarget(e,w){const p=plan();if(!p||p.remaining<=0)return null;w=w||lastW()||70;return Math.max(floorK(w),burn(e,w).total-p.rate*1100)}
+/* budget « à manger » : les estimations de pas et de sport ne sont recréditées qu'à 60 % (capteurs imprécis, risque de surcompensation),
+   et une marche notée en séance n'est pas comptée une 2e fois quand les pas viennent de l'iPhone */
+function burnEat(e,w){const b=burn(e,w),walkDup=e.stepsSource==='iPhone'?sessOf(e).filter(s=>/^Marche|Course/.test(s.type)).reduce((a,s)=>a+sessK(s,w||lastW()||70),0):0;return b.base+0.6*(b.steps+Math.max(0,b.sport-walkDup))}
+function eatTarget(e,w){const p=plan();w=w||lastW()||70;if(profile.phase==='maintien')return Math.max(floorK(w),burnEat(e,w));if(!p||p.remaining<=0)return null;return Math.max(floorK(w),burnEat(e,w)-p.rate*1100)}
 function mealsHtml(e){
   const it=e.items||{},rows=MEALS.map(k=>{const xs=it[k]||[],kc=e.kcal?.[k.toLowerCase()],txt=e[k.toLowerCase()];
     if(!xs.length&&!kc&&!txt)return '';
@@ -1063,7 +1142,25 @@ function mealsHtml(e){
   return rows||'<p class="hint" style="margin:0">Rien de noté pour l\'instant.</p>';
 }
 function mealK(){const v=MEALS.map(k=>num($('fK'+k).value));return v.some(x=>x!=null)?v.reduce((a,b)=>a+(b||0),0):null}
+function quickFor(k){
+  const date=$('fDate').value||today(),y=entries[addDays(date,-1)]?.items?.[k]||[],cnt={};
+  for(const e of sorted().filter(e=>e.date<date&&e.date>=addDays(date,-30)))for(const x of e.items?.[k]||[]){const key=x.n+'|'+x.p;cnt[key]=cnt[key]||{x,n:0};cnt[key].n++}
+  const fav=Object.values(cnt).filter(o=>o.n>=2).sort((a,b)=>b.n-a.n).slice(0,4).map(o=>o.x);
+  return {y,fav};
+}
+function paintQuick(){
+  for(const k of MEALS){const {y,fav}=quickFor(k),cur=form.items[k]||[],has=x=>cur.some(c=>c.n===x.n&&c.p===x.p);
+    const yK=y.reduce((a,x)=>a+x.k,0);
+    $('qk'+k).innerHTML=(y.length&&!cur.length?`<button type="button" class="qb same" data-same="${k}">↺ Comme hier · ${nf(yK,0)} kcal</button>`:'')+
+      fav.filter(x=>!has(x)).map((x,i)=>`<button type="button" class="qb" data-fav="${k}:${i}">⭐ ${esc(x.n)} · ${nf(x.k,0)}</button>`).join('');
+  }
+}
+document.addEventListener('click',e=>{
+  const s=e.target.closest('[data-same]');if(s){const k=s.dataset.same;form.items[k]=JSON.parse(JSON.stringify(quickFor(k).y));paintItems();return}
+  const f=e.target.closest('[data-fav]');if(f){const [k,i]=f.dataset.fav.split(':');const x=quickFor(k).fav.filter(x=>!(form.items[k]||[]).some(c=>c.n===x.n&&c.p===x.p))[+i];if(x){(form.items[k]=form.items[k]||[]).push({...x});paintItems()}}
+});
 function paintItems(){
+  paintQuick();
   for(const k of MEALS){const it=form.items[k]||[],sum=it.reduce((a,x)=>a+x.k,0);
     $('it'+k).innerHTML=it.map((x,i)=>`<div class="item"><span>${esc(x.n)}<small>${esc(x.p)}</small></span><b>${nf(x.k,0)}</b><button type="button" data-rmfood="${k}:${i}" aria-label="Retirer ${esc(x.n)}">✕</button></div>`).join('');
     const inp=$('fK'+k);if(Array.isArray(form.items[k]))inp.value=it.length?Math.round(sum):'';$('mk'+k).textContent=nf(Math.round(it.length?sum:(num(inp.value)||0)),0)+' kcal'}
@@ -1612,7 +1709,7 @@ function show(tab){
   if(tab==='rec')renderRecipes();
   scrollTo(0,0);
 }
-async function renderAll(){await syncPlans();renderHome();renderPlan();renderMilestones();drawChart();renderLog();weighHint()}
+async function renderAll(){await syncPlans();try{renderPhase()}catch(e){}renderHome();renderPlan();renderMilestones();drawChart();renderLog();weighHint()}
 
 buildButtons();
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){if(b.dataset.tab==='day'&&!$('fDate').value)loadForm(today());show(b.dataset.tab)}});
@@ -1718,7 +1815,7 @@ async function cloudStart(){
 }
 
 /* =========== MISE À JOUR DE L'APPLI =========== */
-const APP_VERSION='2026-12-20zf';
+const APP_VERSION='2026-12-20zg';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){const bar=document.createElement('button');bar.type='button';bar.textContent='Nouvelle version disponible : toucher pour mettre à jour';
