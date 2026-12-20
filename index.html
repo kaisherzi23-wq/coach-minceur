@@ -137,7 +137,7 @@ label,.lab{display:block;font-size:14px;font-weight:500;color:var(--mute);margin
 </div></header>
 
 <style>
-nav{position:fixed;bottom:0;left:0;right:0;background:#0b0b0cf2;backdrop-filter:blur(8px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0b0b0cf2;backdrop-filter:blur(8px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5;padding-bottom:env(safe-area-inset-bottom)}
 nav button{border:0;border-radius:0;min-height:64px;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none}
 nav svg{width:24px;height:24px}
 nav button[aria-current=true]{color:var(--main)}
@@ -145,8 +145,9 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 </style>
 <nav aria-label="Sections">
   <button data-tab="home" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9H3z"/></svg>Accueil</button>
-  <button data-tab="day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Ma journée</button>
-  <button data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/></svg>Mon plan</button>
+  <button data-tab="day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Journée</button>
+  <button data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/></svg>Plan</button>
+  <button data-tab="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21c-4.5 0-8-3.5-8-8 0-3 2-5.5 4.5-5.5 1.5 0 2.5.8 3.5.8s2-.8 3.5-.8C18 7.5 20 10 20 13c0 4.5-3.5 8-8 8z"/><path d="M12 7.5c0-2 1-3.5 3-4.5"/></svg>Recettes</button>
   <button data-tab="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>Journal</button>
 </nav>
 
@@ -166,6 +167,14 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .tile .num{font-size:36px;font-weight:700;color:var(--ink);display:block;margin:2px 0}
 .tile small{color:var(--mute);font-size:13px}
 .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:8px}.bar span{display:block;height:100%;background:var(--main);border-radius:5px}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.mhead button{min-width:44px;min-height:44px;font-size:24px;padding:0;border-radius:22px}.mhead h2{text-align:center;font-size:22px}
+.rlab{font-size:13px;color:var(--mute);margin:10px 0 6px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.pchips{display:flex;flex-wrap:wrap;gap:5px}.pchips span{padding:3px 9px;border-radius:14px;font-size:13px;background:#1c2a12;color:#d9f99d}.pchips.fr span{background:#2a1530;color:#f9a8d4}
+.rec{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:0 0 10px}.rec summary{list-style:none;display:flex;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer}.rec summary::-webkit-details-marker{display:none}
+.rec summary b{font-size:17px;display:block}.rec summary small{display:block;color:var(--mute);font-size:13px;margin-top:3px}.rk{font-family:inherit;font-weight:800;font-size:24px;color:var(--main);text-align:right;white-space:nowrap}.rk small{font-size:12px;color:var(--mute);margin-left:2px;display:inline!important}
+.fit{display:block;font-style:normal;font-size:12px;font-weight:600;color:#7ee081;margin-top:2px}#recLeft .fit{display:inline}
+.rbody{padding:0 16px 16px}.rbody ul,.rbody ol{margin:0 0 6px 20px;font-size:15px;line-height:1.5}.radd{display:grid;gap:8px;margin-top:12px}.radd .cta{min-height:44px}
+.rday{display:flex;justify-content:space-between;align-items:center;gap:12px}.rday b{font-size:18px;display:block}
 .chip{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:600;background:var(--soft);color:var(--main)}
 .budget{background:var(--soft);border:1px solid #3a4614;border-radius:16px;padding:14px;margin-top:14px}
 .budget .num{font-size:40px;color:var(--main);font-weight:800}
@@ -195,6 +204,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
     <div class="items" id="hMeals"></div>
     <button type="button" class="cta" style="margin-top:14px" data-go="day">Saisir ma journée</button>
   </div>
+  <div class="card" id="hRec"></div>
 
   <div class="card">
     <h2>Mon objectif</h2>
@@ -493,6 +503,17 @@ ul.lv{padding-left:20px;margin:8px 0 0}ul.lv li{margin:6px 0}
 .entry .body p{margin:6px 0;white-space:pre-wrap}
 .entry img{width:110px;border-radius:12px}
 </style>
+<section id="tab-rec" class="hidden">
+  <div class="card lift">
+    <div class="mhead"><button type="button" data-rmonth="-1" aria-label="Mois précédent">‹</button><h2 style="margin:0">De saison en <span id="recMonth"></span></h2><button type="button" data-rmonth="1" aria-label="Mois suivant">›</button></div>
+    <div id="recProd"></div>
+  </div>
+  <p class="hint" id="recLeft" style="margin:4px 2px 10px"></p>
+  <div class="chips" id="recCats" style="margin-bottom:12px"></div>
+  <div id="recList"></div>
+  <p class="hint">Calories par portion, à titre indicatif.</p>
+</section>
+
 <section id="tab-log" class="hidden">
   <div class="card lift"><h2>Mon journal</h2><p class="hint" style="margin:0" id="logCount"></p></div>
   <div id="journalList"></div>
@@ -742,6 +763,7 @@ async function setupNext(){
 
 /* =========== ACCUEIL =========== */
 function renderHome(){
+  {const r=recOfDay(),el=$('hRec');if(r)el.innerHTML=`<p class="rlab" style="margin-top:0">Idée de saison du jour</p><div class="rday"><span><b>${esc(r.n)}</b><small class="hint">${r.k} kcal la portion · ${esc(r.t)}</small></span><button type="button" id="recDayGo" style="min-height:44px;white-space:nowrap">Voir</button></div>`;else el.classList.add('hidden')}
   $('today').textContent=fmtDay(today()).replace(/^./,c=>c.toUpperCase());
   const w=lastW(),g=profile.goal,s=profile.base?.weight||profile.startWeight||w;
   const pct=s&&w&&g&&s>g?Math.max(0,Math.min(1,(s-w)/(s-g))):0;
@@ -1238,6 +1260,89 @@ function drawChart(){
   $('chartTitle').textContent=isB?'Mon IMC : '+(bmiOf(lastW())?nf(bmiOf(lastW())):'—'):p&&p.remaining>0?'Mes 3 courbes':'Ma courbe de poids';
 }
 
+/* =========== RECETTES DE SAISON =========== */
+const SAISON={
+1:{l:['betterave','carotte','céleri','chou','chou de Bruxelles','chou-fleur','endive','épinard','mâche','navet','panais','poireau','potiron','topinambour'],f:['citron','clémentine','kiwi','orange','pamplemousse','poire','pomme']},
+2:{l:['betterave','carotte','céleri','chou','chou de Bruxelles','chou-fleur','endive','épinard','mâche','navet','panais','poireau','topinambour'],f:['citron','clémentine','kiwi','orange','pamplemousse','poire','pomme']},
+3:{l:['betterave','carotte','chou','chou-fleur','endive','épinard','navet','oignon','panais','poireau','radis'],f:['citron','kiwi','orange','pamplemousse','poire','pomme']},
+4:{l:['asperge','betterave','carotte','chou-fleur','épinard','laitue','navet','oignon nouveau','petits pois','poireau','radis'],f:['kiwi','pamplemousse','pomme','rhubarbe']},
+5:{l:['artichaut','asperge','betterave','blette','carotte','concombre','épinard','laitue','petits pois','radis'],f:['cerise','fraise','pamplemousse','rhubarbe']},
+6:{l:['artichaut','asperge','aubergine','blette','carotte','concombre','courgette','fève','haricot vert','laitue','petits pois','poivron','radis','tomate'],f:['abricot','cerise','fraise','framboise','melon','pêche']},
+7:{l:['aubergine','betterave','blette','carotte','concombre','courgette','haricot vert','laitue','maïs','poivron','tomate'],f:['abricot','cerise','fraise','framboise','melon','nectarine','pastèque','pêche','prune']},
+8:{l:['aubergine','betterave','brocoli','carotte','concombre','courgette','haricot vert','maïs','poivron','tomate'],f:['figue','framboise','melon','mûre','nectarine','pastèque','pêche','poire','prune','raisin']},
+9:{l:['aubergine','brocoli','carotte','céleri','champignon','chou','concombre','courge','courgette','épinard','haricot vert','poireau','poivron','potiron','tomate'],f:['figue','mûre','poire','pomme','prune','raisin']},
+10:{l:['betterave','brocoli','carotte','céleri','champignon','chou','chou de Bruxelles','chou-fleur','courge','endive','épinard','navet','panais','poireau','potiron'],f:['châtaigne','coing','figue','poire','pomme','raisin']},
+11:{l:['betterave','brocoli','carotte','céleri','champignon','chou','chou de Bruxelles','chou-fleur','courge','endive','épinard','mâche','navet','panais','poireau','potiron','topinambour'],f:['châtaigne','clémentine','coing','kiwi','poire','pomme']},
+12:{l:['betterave','carotte','céleri','chou','chou de Bruxelles','chou-fleur','courge','endive','épinard','mâche','navet','panais','poireau','potiron','topinambour'],f:['clémentine','kiwi','orange','poire','pomme']}
+};
+const RECETTES=[
+{n:'Velouté de potiron au cumin',c:'soupe',m:[10,11,12,1],k:150,t:'30 min',ing:['600 g de potiron','1 oignon','1 pomme de terre','1 cube de bouillon de légumes','½ c. à café de cumin','2 c. à soupe de crème légère'],st:['Épluche et coupe le potiron, l\'oignon et la pomme de terre en morceaux.','Couvre d\'eau avec le bouillon et le cumin. Laisse cuire 20 min.','Mixe, ajoute la crème légère, sale et poivre.']},
+{n:'Soupe de lentilles corail et carottes',c:'soupe',m:[1,2,3,10,11,12],k:280,t:'25 min',ing:['120 g de lentilles corail','3 carottes','1 oignon','1 gousse d\'ail','1 c. à café de curcuma','1 cube de bouillon','½ citron'],st:['Fais revenir l\'oignon et l\'ail dans 1 c. à café d\'huile.','Ajoute les carottes en rondelles, les lentilles rincées, le curcuma et 1 litre d\'eau avec le bouillon.','Laisse cuire 20 min, mixe et ajoute le jus de citron.']},
+{n:'Chorba légère au poulet',c:'soupe',m:[1,2,3,10,11,12],k:320,t:'45 min',ing:['250 g de blanc de poulet','2 carottes','1 courgette ou 1 navet','1 oignon','1 c. à soupe de concentré de tomate','50 g de pois chiches cuits','30 g de vermicelles','coriandre, ras-el-hanout'],st:['Coupe le poulet et les légumes en petits dés.','Fais revenir l\'oignon, ajoute le poulet, le concentré et les épices, puis 1,2 litre d\'eau.','Laisse cuire 30 min, ajoute les pois chiches et les vermicelles 5 min avant la fin.','Parsème de coriandre fraîche.']},
+{n:'Soupe poireaux et pommes de terre',c:'soupe',m:[9,10,11,12,1,2,3,4],k:180,t:'30 min',ing:['3 poireaux','2 pommes de terre moyennes','1 cube de bouillon','1 c. à soupe de crème légère'],st:['Lave et coupe les poireaux, épluche les pommes de terre.','Couvre d\'eau avec le bouillon et laisse cuire 25 min.','Mixe et ajoute la crème légère.']},
+{n:'Poireaux vinaigrette et œuf mollet',c:'plat',m:[10,11,12,1,2,3],k:230,t:'20 min',ing:['4 petits poireaux','2 œufs','1 c. à café de moutarde','1 c. à soupe d\'huile d\'olive','1 c. à soupe de vinaigre','ciboulette'],st:['Cuis les poireaux 15 min à la vapeur ou à l\'eau.','Cuis les œufs 6 min dans l\'eau bouillante, puis passe-les sous l\'eau froide et écale-les.','Mélange moutarde, vinaigre et huile, verse sur les poireaux et pose l\'œuf.']},
+{n:'Poêlée de choux de Bruxelles au poulet',c:'plat',m:[10,11,12,1,2],k:380,t:'30 min',ing:['400 g de choux de Bruxelles','250 g de blanc de poulet','1 oignon','1 c. à soupe d\'huile d\'olive','paprika, ail'],st:['Coupe les choux en deux et cuis-les 8 min à l\'eau bouillante.','Fais dorer le poulet en morceaux avec l\'oignon et le paprika.','Ajoute les choux et laisse dorer 5 min.']},
+{n:'Salade d\'endives, pomme et noix',c:'plat',m:[10,11,12,1,2,3],k:210,t:'10 min',ing:['3 endives','1 pomme','15 g de noix','1 c. à café de moutarde','1 c. à soupe d\'huile','1 c. à soupe de vinaigre de cidre'],st:['Émince les endives et coupe la pomme en dés.','Ajoute les noix concassées.','Assaisonne avec la vinaigrette moutarde.']},
+{n:'Tajine de poulet, carottes et navets',c:'plat',m:[10,11,12,1,2,3],k:420,t:'1 h',ing:['2 cuisses de poulet sans peau','3 carottes','2 navets','1 oignon','1 c. à café de ras-el-hanout','½ c. à café de curcuma','coriandre'],st:['Fais revenir l\'oignon et le poulet avec les épices dans 1 c. à soupe d\'huile.','Ajoute les légumes en gros morceaux et 30 cl d\'eau.','Couvre et laisse mijoter 45 min à feu doux.']},
+{n:'Gratin léger de chou-fleur',c:'plat',m:[9,10,11,12,1,2,3,4],k:260,t:'40 min',ing:['1 petit chou-fleur','25 cl de lait demi-écrémé','1 c. à soupe de maïzena','30 g d\'emmental râpé','muscade'],st:['Cuis les fleurettes 10 min à la vapeur.','Fais épaissir le lait avec la maïzena et la muscade.','Verse sur le chou-fleur, parsème de fromage et passe 20 min au four à 200 °C.']},
+{n:'Salade de lentilles et betterave',c:'plat',m:[9,10,11,12,1,2,3],k:330,t:'15 min',ing:['200 g de lentilles cuites','1 betterave cuite','1 échalote','1 c. à soupe d\'huile de colza','1 c. à soupe de vinaigre','persil'],st:['Coupe la betterave en dés et émince l\'échalote.','Mélange avec les lentilles et le persil.','Assaisonne avec l\'huile et le vinaigre.']},
+{n:'Courge rôtie, pois chiches et épinards',c:'plat',m:[9,10,11,12],k:380,t:'35 min',ing:['500 g de courge butternut','200 g de pois chiches cuits','100 g de pousses d\'épinard','1 c. à soupe d\'huile d\'olive','cumin, paprika'],st:['Coupe la courge en cubes, mélange avec les pois chiches, l\'huile et les épices.','Fais rôtir 25 min au four à 200 °C.','Sers sur les pousses d\'épinard.']},
+{n:'Velouté de champignons',c:'soupe',m:[9,10,11],k:140,t:'25 min',ing:['400 g de champignons de Paris','1 oignon','1 pomme de terre','1 cube de bouillon','persil'],st:['Fais revenir l\'oignon et les champignons émincés 5 min.','Ajoute la pomme de terre en dés et 70 cl d\'eau avec le bouillon.','Laisse cuire 15 min et mixe.']},
+{n:'Porridge pomme et cannelle',c:'matin',m:[9,10,11,12,1,2,3,4],k:320,t:'10 min',ing:['40 g de flocons d\'avoine','20 cl de lait demi-écrémé','1 pomme','cannelle'],st:['Fais chauffer les flocons dans le lait 5 min en remuant.','Ajoute la pomme râpée et la cannelle.']},
+{n:'Clémentines et yaourt à la cannelle',c:'dessert',m:[11,12,1,2],k:150,t:'5 min',ing:['2 clémentines','1 yaourt nature','cannelle'],st:['Pèle les clémentines et sépare les quartiers.','Sers avec le yaourt saupoudré de cannelle.']},
+{n:'Poire pochée à la cannelle',c:'dessert',m:[9,10,11,12,1,2],k:130,t:'20 min',ing:['1 poire','1 bâton de cannelle','1 étoile de badiane (facultatif)'],st:['Épluche la poire en gardant la queue.','Fais-la pocher 15 min dans de l\'eau frémissante avec les épices.','Déguste tiède.']},
+{n:'Pomme au four',c:'dessert',m:[9,10,11,12,1,2,3,4],k:120,t:'30 min',ing:['1 pomme','cannelle','1 c. à café de miel'],st:['Retire le trognon de la pomme.','Saupoudre de cannelle et ajoute le miel au centre.','Fais cuire 25 min au four à 180 °C.']},
+{n:'Asperges et œuf poché',c:'plat',m:[4,5,6],k:200,t:'20 min',ing:['10 asperges vertes','2 œufs','1 c. à café d\'huile d\'olive','½ citron'],st:['Cuis les asperges 8 min à la vapeur.','Poche les œufs 3 min dans l\'eau frémissante vinaigrée.','Sers avec un filet d\'huile et de citron.']},
+{n:'Salade de radis, concombre et menthe',c:'plat',m:[4,5,6,7],k:120,t:'10 min',ing:['1 botte de radis','1 concombre','1 yaourt nature','menthe fraîche','½ citron'],st:['Coupe les radis et le concombre en fines rondelles.','Mélange le yaourt, la menthe ciselée et le citron.','Verse la sauce sur les légumes.']},
+{n:'Poulet aux petits pois et carottes',c:'plat',m:[5,6,7],k:380,t:'35 min',ing:['250 g de blanc de poulet','300 g de petits pois','3 carottes','1 oignon nouveau','1 cube de bouillon'],st:['Fais dorer le poulet en morceaux avec l\'oignon.','Ajoute les carottes en rondelles, les petits pois et 20 cl de bouillon.','Couvre et laisse cuire 20 min.']},
+{n:'Omelette aux épinards',c:'plat',m:[3,4,5,9,10,11],k:260,t:'15 min',ing:['3 œufs','100 g d\'épinards frais','1 c. à café d\'huile','1 gousse d\'ail'],st:['Fais fondre les épinards avec l\'ail dans l\'huile.','Verse les œufs battus et laisse cuire à feu doux.','Plie l\'omelette et sers aussitôt.']},
+{n:'Navarin d\'agneau léger aux légumes nouveaux',c:'plat',m:[4,5,6],k:450,t:'1 h 15',ing:['300 g d\'épaule d\'agneau dégraissée','6 carottes nouvelles','6 navets nouveaux','150 g de petits pois','1 oignon','thym, laurier'],st:['Fais dorer l\'agneau en morceaux avec l\'oignon.','Couvre d\'eau, ajoute thym et laurier, laisse mijoter 45 min.','Ajoute les légumes et cuis encore 25 min.']},
+{n:'Fraises au fromage blanc',c:'dessert',m:[5,6,7],k:150,t:'5 min',ing:['150 g de fraises','100 g de fromage blanc 0 %','menthe'],st:['Lave et coupe les fraises.','Sers sur le fromage blanc avec quelques feuilles de menthe.']},
+{n:'Ratatouille',c:'plat',m:[6,7,8,9],k:180,t:'50 min',ing:['1 aubergine','2 courgettes','1 poivron','3 tomates','1 oignon','1 c. à soupe d\'huile d\'olive','herbes de Provence'],st:['Coupe tous les légumes en dés.','Fais revenir l\'oignon et le poivron, puis ajoute l\'aubergine et les courgettes.','Ajoute les tomates et les herbes, couvre et laisse mijoter 35 min.']},
+{n:'Chakchouka',c:'plat',m:[6,7,8,9,10],k:280,t:'30 min',ing:['2 poivrons','4 tomates','1 oignon','2 œufs','1 c. à café d\'huile d\'olive','cumin, paprika'],st:['Fais revenir l\'oignon et les poivrons en lanières 10 min.','Ajoute les tomates et les épices, laisse compoter 10 min.','Casse les œufs dessus, couvre et cuis 5 min.']},
+{n:'Taboulé libanais',c:'plat',m:[6,7,8,9],k:220,t:'20 min',ing:['1 gros bouquet de persil','½ bouquet de menthe','3 tomates','1 oignon nouveau','40 g de boulgour fin','1 citron','1 c. à soupe d\'huile d\'olive'],st:['Fais gonfler le boulgour 10 min dans de l\'eau chaude, puis égoutte.','Cisèle finement persil et menthe, coupe les tomates en petits dés.','Mélange tout avec le jus du citron et l\'huile.']},
+{n:'Courgettes farcies',c:'plat',m:[6,7,8,9],k:380,t:'45 min',ing:['2 courgettes rondes','200 g de bœuf haché 5 %','1 oignon','1 tomate','persil, cumin'],st:['Coupe le chapeau des courgettes et creuse-les.','Fais revenir la viande avec l\'oignon, la chair des courgettes, la tomate et les épices.','Farcis les courgettes et passe 30 min au four à 180 °C.']},
+{n:'Salade tomates, mozzarella light et basilic',c:'plat',m:[6,7,8,9],k:260,t:'10 min',ing:['3 tomates','1 boule de mozzarella allégée','basilic','1 c. à café d\'huile d\'olive','vinaigre balsamique'],st:['Coupe les tomates et la mozzarella en tranches.','Alterne-les dans l\'assiette avec le basilic.','Arrose d\'un filet d\'huile et de balsamique.']},
+{n:'Brochettes de poisson et courgettes',c:'plat',m:[5,6,7,8,9],k:330,t:'25 min',ing:['300 g de poisson blanc ferme (cabillaud, lotte)','1 courgette','1 poivron','1 citron','ail, persil'],st:['Coupe le poisson et les légumes en cubes, fais mariner avec le citron et l\'ail.','Monte les brochettes.','Fais griller 10 min à la poêle ou au barbecue en les retournant.']},
+{n:'Poulet mariné et poivrons grillés',c:'plat',m:[6,7,8,9],k:360,t:'30 min',ing:['250 g de blanc de poulet','2 poivrons','1 yaourt nature','paprika, cumin, ail','½ citron'],st:['Fais mariner le poulet dans le yaourt, les épices et le citron.','Fais griller les poivrons en lanières.','Fais cuire le poulet à la poêle 12 min.']},
+{n:'Gaspacho',c:'soupe',m:[6,7,8,9],k:110,t:'15 min',ing:['5 tomates bien mûres','½ concombre','½ poivron','1 gousse d\'ail','1 c. à café d\'huile d\'olive','1 c. à soupe de vinaigre'],st:['Coupe tous les légumes en morceaux.','Mixe avec l\'ail, l\'huile et le vinaigre.','Mets au frais 1 heure.']},
+{n:'Salade de melon, pastèque et menthe',c:'dessert',m:[6,7,8],k:90,t:'10 min',ing:['¼ de melon','1 tranche de pastèque','menthe fraîche','½ citron vert'],st:['Coupe les fruits en dés.','Ajoute la menthe ciselée et le jus de citron vert.']},
+{n:'Bol fromage blanc, pêche et flocons',c:'matin',m:[6,7,8,9],k:250,t:'5 min',ing:['150 g de fromage blanc 0 %','1 pêche ou 3 abricots','20 g de flocons d\'avoine'],st:['Coupe le fruit en morceaux.','Verse sur le fromage blanc et parsème de flocons.']},
+{n:'Œufs brouillés et tartine complète',c:'matin',m:[1,2,3,4,5,6,7,8,9,10,11,12],k:300,t:'10 min',ing:['2 œufs','1 tranche de pain complet','1 c. à café de beurre','ciboulette'],st:['Bats les œufs et cuis-les à feu doux en remuant.','Toaste le pain et sers avec la ciboulette.']}
+];
+const REC_CAT={tout:'Tout',plat:'Plats',soupe:'Soupes',matin:'Petit-déj',dessert:'Desserts'};
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+let recMonth=new Date().getMonth()+1,recCat='tout';
+function recSeason(r,m){const s=SAISON[m],t=norm(r.n+' '+r.ing.join(' '));return [...s.l,...s.f].filter(x=>t.includes(stem(norm(x))))}
+function recOfDay(){const m=new Date().getMonth()+1,list=RECETTES.filter(r=>r.m.includes(m)&&r.c!=='dessert'&&r.c!=='matin'),d=Math.floor(Date.now()/864e5);return list.length?list[d%list.length]:null}
+function renderRecipes(){
+  const m=recMonth,s=SAISON[m];
+  $('recMonth').textContent=MOIS[m-1];
+  $('recProd').innerHTML=`<p class="rlab">Légumes</p><div class="pchips">${s.l.map(x=>`<span>${esc(x)}</span>`).join('')}</div><p class="rlab">Fruits</p><div class="pchips fr">${s.f.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
+  const e=entries[today()]||{date:today()},tg=eatTarget(e,lastW()),eaten=e.kcalIn||0;
+  const left=tg!=null?Math.round(tg-eaten):null;
+  $('recLeft').innerHTML=left!=null?`Il te reste <b>${nf(Math.max(0,left),0)} kcal</b> aujourd'hui. Les recettes qui rentrent dedans sont marquées <span class="fit">✓ ça passe</span>.`:'';
+  $('recCats').innerHTML=Object.entries(REC_CAT).map(([k,v])=>`<button type="button" data-rcat="${k}" aria-pressed="${recCat===k}">${v}</button>`).join('');
+  const list=RECETTES.filter(r=>r.m.includes(m)&&(recCat==='tout'||r.c===recCat)).sort((a,b)=>{const o={plat:0,soupe:1,matin:2,dessert:3};return o[a.c]-o[b.c]||a.k-b.k});
+  const meals=r=>r.c==='matin'?['Matin']:r.c==='dessert'?['Midi','Soir','Coll']:['Midi','Soir'];
+  $('recList').innerHTML=list.length?list.map(r=>{const i=RECETTES.indexOf(r),sea=recSeason(r,m);return `<details class="rec"><summary><span><b>${esc(r.n)}</b><small>${esc(REC_CAT[r.c])} · ${esc(r.t)}${sea.length?' · de saison : '+esc(sea.slice(0,3).join(', ')):''}</small></span><span class="rk">${r.k}<small>kcal</small>${left!=null&&r.k<=left?'<i class="fit">✓ ça passe</i>':''}</span></summary>
+    <div class="rbody"><p class="rlab">Pour 2 personnes · ${r.k} kcal la portion</p><ul>${r.ing.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="rlab">Préparation</p><ol>${r.st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+    <div class="radd">${meals(r).map(k=>`<button type="button" class="cta" data-radd="${i}:${k}">+ Ajouter au ${MEAL_NAME[k]}</button>`).join('')}</div></div></details>`}).join(''):'<p class="hint">Pas de recette de ce type ce mois-ci.</p>';
+}
+function addRecipe(i,k){
+  const r=RECETTES[i];if(!r)return;
+  if($('fDate').value!==today())loadForm(today());
+  (form.items[k]=form.items[k]||[]).push({n:r.n,p:'1 portion (recette)',k:r.k});
+  paintItems();show('day');
+  setTimeout(()=>{const c=$('it'+k);if(c)c.scrollIntoView({block:'center'})},60);
+}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-rcat]');if(c){recCat=c.dataset.rcat;renderRecipes();return}
+  const a=e.target.closest('[data-radd]');if(a){const [i,k]=a.dataset.radd.split(':');addRecipe(Number(i),k);return}
+  const mv=e.target.closest('[data-rmonth]');if(mv){recMonth=((recMonth-1+Number(mv.dataset.rmonth)+12)%12)+1;renderRecipes();return}
+  const od=e.target.closest('#recDayGo');if(od){recMonth=new Date().getMonth()+1;recCat='tout';show('rec');const r=recOfDay();if(r){const el=[...document.querySelectorAll('#recList details')].find(d=>d.querySelector('b')?.textContent===r.n);if(el){el.open=true;el.scrollIntoView({block:'start'})}}}
+});
+
 /* =========== JOURNAL =========== */
 function renderLog(){
   const list=sorted().reverse();
@@ -1280,6 +1385,7 @@ function show(tab){
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));
   document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='tab-'+tab));
   if(tab==='plan')drawChart();
+  if(tab==='rec')renderRecipes();
   scrollTo(0,0);
 }
 async function renderAll(){await syncPlans();renderHome();renderPlan();renderMilestones();drawChart();renderLog();weighHint()}
@@ -1386,7 +1492,7 @@ async function cloudStart(){
 }
 
 /* =========== MISE À JOUR DE L'APPLI =========== */
-const APP_VERSION='2026-12-20v';
+const APP_VERSION='2026-12-20w';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){const bar=document.createElement('button');bar.type='button';bar.textContent='Nouvelle version disponible : toucher pour mettre à jour';
