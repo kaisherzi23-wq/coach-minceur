@@ -1294,7 +1294,7 @@ function loadForm(date){
   $('fMatin').value=e.matin||'';$('fMidi').value=e.midi||'';$('fSoir').value=e.soir||'';$('fColl').value=e.coll||'';
   $('fSleep').value=e.sleep??'';$('fThoughts').value=e.thoughts||'';$('fWin').value=e.win||'';$('fPhoto').value='';$('aMin').value='';
   form={items:JSON.parse(JSON.stringify(e.items||{})),why:[...(e.why||[])],water:e.water||0,energy:e.energy||0,mood:e.mood||0,sessions:sessOf(e).map(s=>({...s})),photoId:e.photoId||null,photoData:e.photoData||null,int:1};
-  $('dayState').textContent=e.stepsSource==='iPhone'?'Pas reçus automatiquement de l\'iPhone.':entries[date]?'Journée déjà notée : tu peux la compléter.':date===today()?'Note ce que tu veux, tout est facultatif.':'';
+  $('dayState').textContent=e.stepsSource==='iPhone'||e.sleepSource==='iPhone'?[e.stepsSource==='iPhone'?'pas':'',e.sleepSource==='iPhone'?'sommeil':''].filter(Boolean).join(' et ').replace(/^./,c=>c.toUpperCase())+' reçus automatiquement de l\'iPhone.':entries[date]?'Journée déjà notée : tu peux la compléter.':date===today()?'Note ce que tu veux, tout est facultatif.':'';
   $('saveMsg').textContent='';weighHint();paintForm();paintItems();
 }
 function weighHint(){
@@ -1332,7 +1332,7 @@ async function onSave(quiet){
   const e={date,weight:wt,steps:num($('fSteps').value),kcalIn:mealK()??num($('fIn').value),items:form.items,kcal:{matin:num($('fKMatin').value),midi:num($('fKMidi').value),soir:num($('fKSoir').value),coll:num($('fKColl').value)},sessions:form.sessions,
     matin:$('fMatin').value.trim(),midi:$('fMidi').value.trim(),soir:$('fSoir').value.trim(),coll:$('fColl').value.trim(),why:form.why,
     sleep:num($('fSleep').value),water:form.water,energy:form.energy||null,mood:form.mood||null,
-    thoughts:$('fThoughts').value.trim(),win:$('fWin').value.trim(),...(entries[date]?.stepsSource&&entries[date].steps===num($('fSteps').value)?{stepsSource:entries[date].stepsSource}:{}),photoId:form.photoId,photoData:form.photoData,saved:entries[date]?.saved||Date.now()};
+    thoughts:$('fThoughts').value.trim(),win:$('fWin').value.trim(),...(entries[date]?.stepsSource&&entries[date].steps===num($('fSteps').value)?{stepsSource:entries[date].stepsSource}:{}),...(entries[date]?.sleepSource&&entries[date].sleep===num($('fSleep').value)?{sleepSource:entries[date].sleepSource}:{}),photoId:form.photoId,photoData:form.photoData,saved:entries[date]?.saved||Date.now()};
   
   try{
     await saveEntry(e);
@@ -1815,7 +1815,7 @@ async function cloudStart(){
 }
 
 /* =========== MISE À JOUR DE L'APPLI =========== */
-const APP_VERSION='2026-12-20zg';
+const APP_VERSION='2026-12-20zh';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){const bar=document.createElement('button');bar.type='button';bar.textContent='Nouvelle version disponible : toucher pour mettre à jour';
