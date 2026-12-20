@@ -134,6 +134,7 @@ label,.lab{display:block;font-size:14px;font-weight:500;color:var(--mute);margin
   <h1 id="heroTitle">Mon coach minceur</h1>
   <div class="track"><span id="heroBar" style="width:0"></span></div>
   <div class="trackl"><span id="heroFrom"></span><span id="heroPct"></span><span id="heroTo"></span></div>
+  <p class="trendl" id="heroTrend"></p>
 </div></header>
 
 <style>
@@ -175,6 +176,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .fit{display:block;font-style:normal;font-size:12px;font-weight:600;color:#7ee081;margin-top:2px}#recLeft .fit{display:inline}
 .rbody{padding:0 16px 16px}.rbody ul,.rbody ol{margin:0 0 6px;padding-left:20px;font-size:15px;line-height:1.5}.radd{display:grid;gap:8px;margin-top:12px}.radd .cta{min-height:44px}
 .rday{display:flex;justify-content:space-between;align-items:center;gap:12px}.rday b{font-size:18px;display:block}
+.trendl{margin:10px 0 0;font-size:15px;color:var(--mute)}.trendl b{color:var(--ink,#fff)}.trendl b.up{color:var(--main)}.trendl b.dn{color:#ff8a8a}
 .chip{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:600;background:var(--soft);color:var(--main)}
 .budget{background:var(--soft);border:1px solid #3a4614;border-radius:16px;padding:14px;margin-top:14px}
 .budget .num{font-size:40px;color:var(--main);font-weight:800}
@@ -447,6 +449,7 @@ ul.lv{padding-left:20px;margin:8px 0 0}ul.lv li{margin:6px 0}
     <h2 id="chartTitle">Ma courbe</h2>
     <svg id="chart" role="img" aria-label="Courbe de poids ou d'IMC"></svg>
     <div class="legend" id="legend"></div>
+    <p class="hint" id="trendTxt" style="margin:8px 0 0"></p>
     <p class="hint" id="projTxt" style="margin:8px 0 0"></p>
   </div>
 
@@ -603,6 +606,12 @@ const sessOf=e=>e.sessions||(e.min?[{type:e.sport||'Autre',min:e.min,int:1}]:[])
 /* ---------- calculs ---------- */
 const sorted=()=>Object.values(entries).sort((a,b)=>a.date<b.date?-1:1);
 const weighed=()=>sorted().filter(e=>e.weight);
+/* tendance lissée : moyenne mobile exponentielle (10 % par jour), qui gomme l'eau et le sel d'un jour à l'autre */
+function smoothW(){
+  const w=weighed();let t=null,pd=null;
+  return w.map(e=>{if(t==null)t=e.weight;else{const gap=Math.max(1,Math.round((parse(e.date)-parse(pd))/864e5));t+=(1-Math.pow(0.9,gap))*(e.weight-t)}pd=e.date;return {date:e.date,weight:e.weight,t}});
+}
+function trendNow(){const s=smoothW();if(!s.length)return null;const last=s[s.length-1],wk=[...s].reverse().find(o=>o.date<=addDays(last.date,-7));return {t:last.t,date:last.date,d7:wk?last.t-wk.t:null,n:s.length}}
 const lastW=()=>{const w=weighed();return w.length?w[w.length-1].weight:profile.startWeight||null};
 const bmiOf=w=>profile.height&&w?w/((profile.height/100)**2):null;
 const bmiCat=b=>b==null?'':b<18.5?'Insuffisance':b<25?'Normal':b<30?'Surpoids':'Obésité';
@@ -770,6 +779,9 @@ function renderHome(){
   const pct=s&&w&&g&&s>g?Math.max(0,Math.min(1,(s-w)/(s-g))):0;
   $('heroTitle').innerHTML=w<=g?'Objectif atteint':esc(nf(w-g))+' <span style="font-size:.45em;color:var(--main)">kg à perdre</span>';
   $('heroBar').style.width=(pct*100)+'%';
+  {const tn=trendNow(),el=$('heroTrend');
+   if(tn&&tn.n>1){const d=tn.d7;el.innerHTML=`Ma tendance : <b>${esc(kg(tn.t))}</b>`+(d==null?' · il faut une semaine de pesées pour voir le sens':` · <b class="${d<=-0.05?'up':d>=0.05?'dn':''}">${d<=-0.05?'▼ '+nf(-d)+' kg':d>=0.05?'▲ '+nf(d)+' kg':'stable'}</b> en 7 jours`);el.classList.remove('hidden')}
+   else el.classList.add('hidden')}
   $('heroFrom').textContent=kg(s);$('heroPct').textContent=Math.round(pct*100)+' %';$('heroTo').textContent=kg(g);
 
   const e=entries[today()]||{date:today()},b=burn(e),p=plan();
@@ -1184,8 +1196,8 @@ function drawChart(){
   const tr=trend(),lw0=w[w.length-1];let proj=null;
   if(tr&&tr.perWeek!=null&&g){
     const pw=tr.perWeek;
-    if(pw>0.05&&lw0.weight>g){const days=Math.ceil((tr.cur-g)/pw*7),end=addDays(lw0.date,Math.min(days,730));proj={from:lw0.date,w0:tr.cur,to:end,w1:days<=730?g:tr.cur-pw*730/7,reach:days<=730,pw}}
-    else{const end=addDays(lw0.date,56);proj={from:lw0.date,w0:tr.cur,to:end,w1:tr.cur-pw*8,reach:false,pw}}
+    if(pw>0.05&&lw0.weight>g){const t0=trendNow()?.t??tr.cur,days=Math.ceil((t0-g)/pw*7),end=addDays(lw0.date,Math.min(days,730));proj={from:lw0.date,w0:t0,to:end,w1:days<=730?g:t0-pw*730/7,reach:days<=730,pw}}
+    else{const t0=trendNow()?.t??tr.cur,end=addDays(lw0.date,56);proj={from:lw0.date,w0:t0,to:end,w1:t0-pw*8,reach:false,pw}}
   }
   const dates=[w[0].date,w[w.length-1].date,today(),...(proj?[proj.to]:[]),...path.map(q=>q.date),...(p?.amb?p.amb.map(q=>q.date):[]),...(showBase&&b?[b.date,b.end]:[])].sort();
   const d0=dates[0],d1=dates[dates.length-1],span=Math.max(7,diffDays(d0,d1));
@@ -1213,9 +1225,9 @@ function drawChart(){
   if(path.length>1)s+=`<polyline fill="none" stroke="var(--classic)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points="${path.map(q=>x(q.date)+','+y(f(q.w))).join(' ')}"/>`;
   if(amb)s+=`<polyline fill="none" stroke="var(--amb)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points="${amb.map(q=>x(q.date)+','+y(f(q.w))).join(' ')}"/>`;
   /* mon poids réel */
-  const avg=w.map(e=>{const win=w.filter(o=>o.date>=addDays(e.date,-6)&&o.date<=e.date);return [e.date,f(win.reduce((a,o)=>a+o.weight,0)/win.length)]});
+  const avg=smoothW().map(o=>[o.date,f(o.t)]);
   if(avg.length>1)s+=`<polyline fill="none" stroke="var(--main)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" points="${avg.map(([d,v])=>x(d)+','+y(v)).join(' ')}"/>`;
-  s+=w.map(e=>`<circle cx="${x(e.date)}" cy="${y(f(e.weight))}" r="3.5" fill="var(--main)"/>`).join('');
+  s+=smoothW().map(o=>`<line x1="${x(o.date)}" y1="${y(f(o.weight))}" x2="${x(o.date)}" y2="${y(f(o.t))}" stroke="var(--main)" stroke-width="1.5" opacity=".35"/><circle cx="${x(o.date)}" cy="${y(f(o.weight))}" r="3" fill="var(--card)" stroke="var(--main)" stroke-width="1.5" opacity=".8"/>`).join('');
   if(proj)s+=`<line x1="${x(proj.from)}" y1="${y(f(proj.w0))}" x2="${x(proj.to)}" y2="${y(f(proj.w1))}" stroke="var(--main)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" opacity=".9"/>`;
   /* points : étapes perso + objectif final, avec étiquette */
   /* étiquettes compactes, sans cadre, avec un contour sombre pour rester lisibles */
@@ -1238,7 +1250,7 @@ function drawChart(){
   const lw=w[w.length-1];let dots='',txt='';
   const pt=(cx,cy,c,r,shape)=>shape==='d'?`<rect x="${cx-r}" y="${cy-r}" width="${2*r}" height="${2*r}" rx="1.5" transform="rotate(45 ${cx} ${cy})" fill="var(--card)" stroke="${c}" stroke-width="2.5"/>`:`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}" stroke="var(--card)" stroke-width="2"/>`;
   /* priorité des étiquettes : moi, mes dates, arrivées, puis étapes de base */
-  const nowX=x(lw.date),nowY=y(f(lw.weight));dots+=pt(nowX,nowY,'var(--main)',6.5);txt+=label(nowX,nowY,isB?nf(f(lw.weight)):kg(lw.weight),'moi','var(--main)');
+  const tn=trendNow(),tv=tn&&tn.n>1?tn.t:lw.weight;const nowX=x(lw.date),nowY=y(f(tv));dots+=pt(nowX,nowY,'var(--main)',6.5);txt+=label(nowX,nowY,isB?nf(f(tv)):kg(tv),tn&&tn.n>1?'ma tendance':'moi','var(--main)');
   /* 2. mes dates (rose) : losanges + arrivée */
   if(amb)amb.slice(1).forEach(q=>{const cx=x(q.date),cy=y(f(q.w));
     if(q.final){dots+=pt(cx,cy,'var(--amb)',7);txt+=label(cx,cy,isB?nf(f(q.w)):kg(q.w),'mes dates · '+fmtD(q.date),'var(--amb)',{end:true})}
@@ -1253,9 +1265,10 @@ function drawChart(){
   if(proj){const cx=x(proj.to),cy=y(f(proj.w1));dots+=`<circle cx="${cx}" cy="${cy}" r="6" fill="var(--card)" stroke="var(--main)" stroke-width="2.5"/>`;txt+=label(cx,cy,isB?nf(f(proj.w1)):kg(proj.w1),'à ce rythme','var(--main)',{end:true})}
   s+=dots+txt;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
-  $('legend').innerHTML=`<span><i style="border-top:4px solid var(--classic)"></i>1. Objectifs de base</span><span><i style="border-top:4px solid var(--amb)"></i>2. Mes dates</span><span><i style="border-top:5px solid var(--main)"></i>3. Mon poids réel</span>`+(proj?`<span><i style="border-top:3px dotted var(--main)"></i>À ce rythme</span>`:'')+
+  $('legend').innerHTML=`<span><i style="border-top:4px solid var(--classic)"></i>1. Objectifs de base</span><span><i style="border-top:4px solid var(--amb)"></i>2. Mes dates</span><span><i style="border-top:5px solid var(--main)"></i>3. Ma tendance (points : pesées)</span>`+(proj?`<span><i style="border-top:3px dotted var(--main)"></i>À ce rythme</span>`:'')+
     (b?`<button type="button" id="baseTog" aria-pressed="${showBase}" style="min-height:34px;font-size:13px;padding:0 12px;border-radius:17px;font-weight:500">${showBase?'Masquer':'Comparer avec'} le plan de départ</button>`:'');
   const t=trend();
+  $('trendTxt').textContent=w.length>1?'La ligne verte est ta tendance : elle gomme l\'eau et le sel qui font varier la balance d\'un jour à l\'autre. Les petits ronds sont tes vraies pesées.':'';
   $('projTxt').textContent=!proj?'La ligne « à ce rythme » apparaîtra après au moins 2 pesées à 5 jours d\'écart.':
     proj.reach?'À ce rythme ('+nf(proj.pw)+' kg par semaine), tu atteindras '+kg(g)+' le '+parse(proj.to).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+'.':
     proj.pw>0.05?'À ce rythme ('+nf(proj.pw)+' kg par semaine), il te faudrait plus de 2 ans pour atteindre '+kg(g)+'.':
@@ -1500,7 +1513,7 @@ async function cloudStart(){
 }
 
 /* =========== MISE À JOUR DE L'APPLI =========== */
-const APP_VERSION='2026-12-20za';
+const APP_VERSION='2026-12-20zb';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){const bar=document.createElement('button');bar.type='button';bar.textContent='Nouvelle version disponible : toucher pour mettre à jour';
