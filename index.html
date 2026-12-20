@@ -232,6 +232,11 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:40px;border-radius:20px;font-size:15px;font-weight:500}
 .scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.scale button{padding:0}
 .step{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-items:center;text-align:center}.step b{font-family:'Barlow Condensed',system-ui,sans-serif;font-size:24px}
+.items{display:grid;gap:6px;margin-top:8px}.item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;background:var(--tile);border-radius:12px;padding:8px 10px;font-size:15px}.item small{display:block;color:var(--mute);font-size:13px}.item b{color:var(--main)}.item button{min-height:32px;padding:0 10px;font-size:13px}
+.addfood{width:100%;margin-top:8px;min-height:40px;border-style:dashed;color:var(--main)}
+.sheet{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:flex-end}.sheetIn{background:var(--card);width:100%;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.fres{display:grid;gap:4px;margin-top:10px}.fres button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;text-align:left;font-weight:500;min-height:52px;padding:8px 12px;background:var(--tile);border:0}.fres small{display:block;color:var(--mute);font-size:13px;font-weight:400}.fres b{color:var(--main)}
+.qty{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0}.qty button[aria-pressed=true]{background:var(--main);color:var(--onmain);border-color:var(--main)}
 .mealrow{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;align-items:start}.kc{text-align:center}.kin{text-align:center;font-weight:600;min-height:62px}
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.quick button{min-height:36px;font-size:14px;padding:0 12px;border-radius:18px;font-weight:500}
 .live{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));background:var(--main);color:var(--onmain);border-radius:18px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0;z-index:3}
@@ -278,13 +283,17 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
     <summary><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11h16a8 8 0 0 1-16 0zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/></svg></span>Repas<span class="st" id="stM"></span></summary>
     <div class="in">
       <div class="meal"><div class="mealrow"><label for="fMatin">Petit-déjeuner</label><label for="fKMatin" class="kc">kcal</label></div>
-        <div class="mealrow"><textarea id="fMatin" rows="2" placeholder="Ce que j'ai mangé"></textarea><input id="fKMatin" class="kin" type="number" inputmode="numeric" min="0" step="10" placeholder="—"></div></div>
+        <div class="mealrow"><textarea id="fMatin" rows="2" placeholder="Note libre (facultatif)"></textarea><input id="fKMatin" class="kin" type="number" inputmode="numeric" min="0" step="10" placeholder="—"></div>
+        <div class="items" id="itMatin"></div><button type="button" class="addfood" data-meal="Matin">+ Ajouter un aliment</button></div>
       <div class="meal" style="margin-top:14px"><div class="mealrow"><label for="fMidi">Déjeuner</label><label for="fKMidi" class="kc">kcal</label></div>
-        <div class="mealrow"><textarea id="fMidi" rows="2" placeholder="Ce que j'ai mangé"></textarea><input id="fKMidi" class="kin" type="number" inputmode="numeric" min="0" step="10" placeholder="—"></div></div>
+        <div class="mealrow"><textarea id="fMidi" rows="2" placeholder="Note libre (facultatif)"></textarea><input id="fKMidi" class="kin" type="number" inputmode="numeric" min="0" step="10" placeholder="—"></div>
+        <div class="items" id="itMidi"></div><button type="button" class="addfood" data-meal="Midi">+ Ajouter un aliment</button></div>
       <div class="meal" style="margin-top:14px"><div class="mealrow"><label for="fSoir">Dîner</label><label for="fKSoir" class="kc">kcal</label></div>
-        <div class="mealrow"><textarea id="fSoir" rows="2" placeholder="Ce que j'ai mangé"></textarea><input id="fKSoir" class="kin" type="number" inputmode="numeric" min="0" step="10" placeholder="—"></div></div>
+        <div class="mealrow"><textarea id="fSoir" rows="2" placeholder="Note libre (facultatif)"></textarea><input id="fKSoir" class="kin" type="number" inputmode="numeric" min="0" step="10" placeholder="—"></div>
+        <div class="items" id="itSoir"></div><button type="button" class="addfood" data-meal="Soir">+ Ajouter un aliment</button></div>
       <div class="meal" style="margin-top:14px"><div class="mealrow"><label for="fColl">Grignotages</label><label for="fKColl" class="kc">kcal</label></div>
-        <div class="mealrow"><textarea id="fColl" rows="2" placeholder="Ce que j'ai mangé"></textarea><input id="fKColl" class="kin" type="number" inputmode="numeric" min="0" step="10" placeholder="—"></div></div>
+        <div class="mealrow"><textarea id="fColl" rows="2" placeholder="Note libre (facultatif)"></textarea><input id="fKColl" class="kin" type="number" inputmode="numeric" min="0" step="10" placeholder="—"></div>
+        <div class="items" id="itColl"></div><button type="button" class="addfood" data-meal="Coll">+ Ajouter un aliment</button></div>
       <div class="budget" style="margin-top:14px"><span class="lab">Total mangé aujourd'hui</span><span class="num" id="kTot">—</span><span class="hint" id="kLeft" style="display:block;margin:4px 0 0"></span></div>
       <input id="fIn" type="hidden">
       <p class="lab" style="margin-top:14px">J'ai surtout mangé par…</p>
@@ -319,6 +328,32 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   <div class="live"><span><small style="display:block;font-size:13px">Dépense du jour</small><b id="liveK">0 kcal</b></span><button id="saveBtn" type="button" style="background:#0b0b0c;color:var(--main);border:0;min-height:48px;padding:0 18px;font-size:17px">Enregistrer</button></div>
   <p class="msg" id="saveMsg" role="status"></p>
 </section>
+
+<div id="foodSheet" class="sheet hidden" role="dialog" aria-label="Ajouter un aliment">
+  <div class="sheetIn">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="font-size:24px;text-transform:uppercase;margin:0" id="fsTitle">Ajouter</h2><button type="button" id="fsClose" aria-label="Fermer">✕</button></div>
+    <input id="fsQ" type="search" placeholder="Rechercher : riz, pomme, kebab…" autocomplete="off" style="margin-top:12px">
+    <div id="fsPick" class="hidden" style="margin-top:12px">
+      <div class="budget" style="margin-top:0"><b id="fpName" style="font-size:17px"></b><span class="hint" id="fpPortion" style="display:block;margin:2px 0 0"></span></div>
+      <p class="lab" style="margin:12px 0 0">Quantité</p>
+      <div class="qty" id="fpQty"></div>
+      <div id="fpGramsBox" class="hidden"><label for="fpGrams">Grammes</label><input id="fpGrams" type="number" inputmode="numeric" min="1" step="5"></div>
+      <button type="button" class="cta" id="fpAdd" style="margin-top:12px">Ajouter</button>
+      <button type="button" class="ghost" id="fpBack" style="width:100%;margin-top:8px">Retour à la liste</button>
+    </div>
+    <div id="fsListBox">
+      <div class="fres" id="fsList"></div>
+      <button type="button" id="fsOnline" style="width:100%;margin-top:12px">Chercher un produit du commerce (Open Food Facts)</button>
+      <p class="hint" id="fsOnlineMsg"></p>
+      <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600;color:var(--main)">+ Créer mon aliment</summary>
+        <label for="fcName" style="margin-top:10px">Nom</label><input id="fcName" maxlength="40">
+        <div class="g2" style="margin-top:10px"><div><label for="fcPortion">Portion</label><input id="fcPortion" maxlength="30" placeholder="1 bol"></div><div><label for="fcK">kcal</label><input id="fcK" type="number" inputmode="numeric" min="0"></div></div>
+        <button type="button" id="fcSave" style="width:100%;margin-top:10px">Enregistrer et ajouter</button>
+      </details>
+      <p class="hint">Valeurs moyennes, à titre indicatif.</p>
+    </div>
+  </div>
+</div>
 
 <!-- MON PLAN -->
 <style>
@@ -484,7 +519,7 @@ const METS=Object.fromEntries(ACT);
 const WHY=['Faim','Envie','Stress','Ennui','Fatigue','Repas entre amis'];
 
 let entries={},profile={};
-let form={why:[],water:0,energy:0,mood:0,sessions:[],photoId:null,photoData:null,int:1};
+let form={items:{},why:[],water:0,energy:0,mood:0,sessions:[],photoId:null,photoData:null,int:1};
 let mode='local',db=null,assets=null,uid=null,chartMode='w';
 
 /* ---------- stockage ---------- */
@@ -724,7 +759,76 @@ function paintForm(){
   live();
 }
 function draft(){return {steps:num($('fSteps').value)||0,sessions:form.sessions,weight:num($('fWeight').value)}}
-function mealK(){const v=['Matin','Midi','Soir','Coll'].map(k=>num($('fK'+k).value));return v.some(x=>x!=null)?v.reduce((a,b)=>a+(b||0),0):null}
+const MEALS=['Matin','Midi','Soir','Coll'],MEAL_NAME={Matin:'petit-déjeuner',Midi:'déjeuner',Soir:'dîner',Coll:'grignotage'};
+const FOODS=[["Petit-déj","Pain baguette","1/4 de baguette (60 g)",160],["Petit-déj","Pain complet","1 tranche (30 g)",75],["Petit-déj","Pain de mie","1 tranche (25 g)",70],["Petit-déj","Biscotte","1 biscotte (8 g)",32],["Petit-déj","Croissant","1 croissant (45 g)",190],["Petit-déj","Pain au chocolat","1 pièce (65 g)",270],["Petit-déj","Brioche","1 tranche (35 g)",125],["Petit-déj","Beurre","1 noisette (10 g)",75],["Petit-déj","Confiture","1 c. à soupe (20 g)",50],["Petit-déj","Miel","1 c. à café (10 g)",30],["Petit-déj","Pâte à tartiner chocolat","1 c. à soupe (15 g)",80],["Petit-déj","Céréales du petit-déjeuner","1 bol (40 g)",150],["Petit-déj","Flocons d'avoine","40 g",150],["Petit-déj","Muesli","50 g",185],["Petit-déj","Café noir","1 tasse",2],["Petit-déj","Café sucré","1 tasse + 1 sucre",22],["Petit-déj","Thé sans sucre","1 tasse",1],["Petit-déj","Thé à la menthe sucré","1 verre (150 ml)",60],["Petit-déj","Sucre","1 morceau (5 g)",20],["Petit-déj","Jus d'orange","1 verre (200 ml)",90],["Laitiers","Lait demi-écrémé","1 verre (200 ml)",92],["Laitiers","Lait entier","1 verre (200 ml)",130],["Laitiers","Yaourt nature","1 pot (125 g)",65],["Laitiers","Yaourt aux fruits","1 pot (125 g)",110],["Laitiers","Yaourt grec","1 pot (150 g)",180],["Laitiers","Skyr","1 pot (150 g)",90],["Laitiers","Fromage blanc 0 %","100 g",45],["Laitiers","Fromage blanc 3 %","100 g",75],["Laitiers","Camembert","1 portion (30 g)",85],["Laitiers","Comté","1 portion (30 g)",125],["Laitiers","Emmental râpé","1 poignée (30 g)",115],["Laitiers","Feta","30 g",80],["Laitiers","Mozzarella","1/2 boule (60 g)",150],["Laitiers","Vache qui rit","1 portion (16 g)",40],["Laitiers","Crème fraîche","1 c. à soupe (15 g)",45],["Fruits","Pomme","1 moyenne (150 g)",80],["Fruits","Banane","1 moyenne (120 g)",105],["Fruits","Orange","1 moyenne (150 g)",70],["Fruits","Poire","1 moyenne (150 g)",85],["Fruits","Clémentine","1 fruit (60 g)",30],["Fruits","Kiwi","1 fruit (80 g)",45],["Fruits","Raisin","1 grappe (100 g)",70],["Fruits","Fraises","1 barquette (150 g)",50],["Fruits","Melon","1/4 (200 g)",70],["Fruits","Pastèque","1 tranche (300 g)",90],["Fruits","Dattes","3 dattes (24 g)",70],["Fruits","Compote sans sucre ajouté","1 pot (100 g)",55],["Fruits","Avocat","1/2 avocat (70 g)",140],["Fruits","Amandes","1 poignée (30 g)",175],["Fruits","Noix","1 poignée (30 g)",200],["Fruits","Cacahuètes grillées","1 poignée (30 g)",180],["Légumes","Salade verte","1 assiette (100 g)",15],["Légumes","Tomate","1 moyenne (120 g)",20],["Légumes","Concombre","1/2 (150 g)",18],["Légumes","Carottes","100 g",35],["Légumes","Haricots verts","1 assiette (200 g)",60],["Légumes","Brocoli","1 assiette (200 g)",60],["Légumes","Courgettes","1 assiette (200 g)",35],["Légumes","Épinards","1 assiette (200 g)",50],["Légumes","Ratatouille","1 assiette (200 g)",90],["Légumes","Petits pois","1 portion (150 g)",105],["Légumes","Soupe de légumes","1 bol (300 ml)",120],["Légumes","Chorba","1 bol (300 ml)",180],["Féculents","Pâtes cuites","1 assiette (200 g)",300],["Féculents","Riz blanc cuit","1 assiette (200 g)",260],["Féculents","Riz complet cuit","1 assiette (200 g)",260],["Féculents","Semoule cuite","1 assiette (200 g)",230],["Féculents","Boulgour cuit","1 assiette (200 g)",180],["Féculents","Quinoa cuit","1 portion (150 g)",180],["Féculents","Pommes de terre vapeur","2 moyennes (200 g)",160],["Féculents","Purée de pommes de terre","1 assiette (200 g)",200],["Féculents","Frites","1 portion (150 g)",420],["Féculents","Lentilles cuites","1 assiette (200 g)",230],["Féculents","Pois chiches cuits","1 portion (150 g)",210],["Féculents","Haricots rouges cuits","1 portion (150 g)",170],["Viandes et poissons","Blanc de poulet","1 filet (120 g)",180],["Viandes et poissons","Cuisse de poulet avec peau","1 cuisse (150 g)",280],["Viandes et poissons","Escalope de dinde","1 escalope (120 g)",135],["Viandes et poissons","Steak haché 5 %","1 steak (100 g)",140],["Viandes et poissons","Steak haché 15 %","1 steak (100 g)",230],["Viandes et poissons","Steak de bœuf","1 pièce (120 g)",190],["Viandes et poissons","Côtelettes d'agneau","2 côtelettes (120 g)",300],["Viandes et poissons","Merguez","2 merguez (100 g)",300],["Viandes et poissons","Saucisse","1 saucisse (100 g)",300],["Viandes et poissons","Viande hachée (bolognaise)","100 g",220],["Viandes et poissons","Jambon de dinde","1 tranche (40 g)",45],["Viandes et poissons","Cabillaud","1 filet (150 g)",120],["Viandes et poissons","Saumon","1 pavé (120 g)",240],["Viandes et poissons","Thon au naturel","1 boîte égouttée (100 g)",115],["Viandes et poissons","Sardines à l'huile","1 boîte égouttée (100 g)",210],["Viandes et poissons","Crevettes","100 g",95],["Viandes et poissons","Œuf","1 œuf (50 g)",70],["Viandes et poissons","Omelette","2 œufs",190],["Plats","Pizza margherita","1/2 pizza (200 g)",500],["Plats","Pizza garnie","1/2 pizza (220 g)",580],["Plats","Hamburger simple","1 burger",260],["Plats","Gros burger","1 burger",550],["Plats","Kebab (sandwich)","1 sandwich",700],["Plats","Tacos","1 tacos simple",750],["Plats","Sandwich poulet crudités","1 sandwich",450],["Plats","Couscous","1 assiette (400 g)",600],["Plats","Tajine de poulet","1 assiette (350 g)",450],["Plats","Lasagnes","1 part (300 g)",450],["Plats","Hachis parmentier","1 part (300 g)",400],["Plats","Quiche","1 part (150 g)",400],["Plats","Salade composée","1 assiette (300 g)",350],["Plats","Sushis / makis","6 pièces",250],["Plats","Brick au thon","1 brick",180],["Plats","Msemen","1 pièce (100 g)",300],["Sucré","Biscuits petit-beurre","4 biscuits",145],["Sucré","Chocolat noir","2 carrés (10 g)",55],["Sucré","Chocolat au lait","2 carrés (10 g)",55],["Sucré","Barre chocolatée","1 barre (50 g)",240],["Sucré","Gâteau","1 part (100 g)",380],["Sucré","Pâtisserie (éclair, tarte)","1 pièce",280],["Sucré","Glace","2 boules",200],["Sucré","Bonbons","1 poignée (30 g)",100],["Sucré","Corne de gazelle","1 pièce (40 g)",180],["Sucré","Makrout","1 pièce (50 g)",220],["Sucré","Baklava","1 pièce (40 g)",180],["Sucré","Chips","1 petit paquet (30 g)",160],["Boissons","Soda","1 canette (33 cl)",140],["Boissons","Soda zéro","1 canette (33 cl)",1],["Boissons","Jus de fruits","1 verre (200 ml)",90],["Boissons","Smoothie","1 bouteille (250 ml)",130],["Boissons","Eau","1 verre",0],["Sauces","Huile d'olive","1 c. à soupe (10 g)",90],["Sauces","Mayonnaise","1 c. à soupe (15 g)",105],["Sauces","Ketchup","1 c. à soupe (15 g)",18],["Sauces","Vinaigrette","1 c. à soupe (15 g)",70],["Sauces","Sauce blanche","1 portion (30 g)",120],["Sauces","Harissa","1 c. à café (5 g)",5]].map(([c,n,p,k])=>({c,n,p,k}));
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function mealK(){const v=MEALS.map(k=>num($('fK'+k).value));return v.some(x=>x!=null)?v.reduce((a,b)=>a+(b||0),0):null}
+function paintItems(){
+  for(const k of MEALS){const it=form.items[k]||[],sum=it.reduce((a,x)=>a+x.k,0);
+    $('it'+k).innerHTML=it.map((x,i)=>`<div class="item"><span>${esc(x.n)}<small>${esc(x.p)}</small></span><b>${nf(x.k,0)}</b><button type="button" data-rmfood="${k}:${i}" aria-label="Retirer ${esc(x.n)}">✕</button></div>`).join('');
+    const inp=$('fK'+k);if(it.length){inp.value=Math.round(sum);inp.readOnly=true}else inp.readOnly=false}
+  live();
+}
+let fsMeal='Matin',fsSel=null,fsQty=1,fsOnlineRes=[];
+function openFoods(k){fsMeal=k;$('fsTitle').textContent='Ajouter au '+MEAL_NAME[k];$('fsQ').value='';fsOnlineRes=[];$('fsOnlineMsg').textContent='';showList();$('foodSheet').classList.remove('hidden');setTimeout(()=>$('fsQ').focus(),50)}
+function closeFoods(){$('foodSheet').classList.add('hidden')}
+function allFoods(){return [...(profile.customFoods||[]).map(f=>({...f,c:'Mes aliments'})),...FOODS]}
+function showList(){
+  $('fsPick').classList.add('hidden');$('fsListBox').classList.remove('hidden');
+  const q=norm($('fsQ').value.trim()),words=q.split(/\s+/).filter(Boolean);
+  let res=allFoods().filter(f=>words.every(w=>norm(f.n+' '+f.c).includes(w)));
+  if(!q)res=res.slice(0,40);
+  const on=fsOnlineRes.filter(f=>words.every(w=>norm(f.n).includes(w))||!q);
+  const btn=(f,i,src)=>`<button type="button" data-pick="${src}:${i}"><span>${esc(f.n)}<small>${esc(f.p)}${f.c?' · '+esc(f.c):''}</small></span><b>${f.k100!=null?nf(f.k100,0)+'/100 g':nf(f.k,0)}</b></button>`;
+  $('fsList').innerHTML=(res.length||on.length)?res.slice(0,60).map((f,i)=>btn(f,allFoods().indexOf(f),'l')).join('')+on.map((f,i)=>btn(f,fsOnlineRes.indexOf(f),'o')).join(''):'<p class="hint">Rien trouvé. Essaie un autre mot, cherche un produit du commerce, ou crée ton aliment.</p>';
+}
+function pickFood(f){
+  fsSel=f;fsQty=1;$('fsListBox').classList.add('hidden');$('fsPick').classList.remove('hidden');
+  $('fpName').textContent=f.n;
+  const grams=f.k100!=null;
+  $('fpPortion').textContent=grams?nf(f.k100,0)+' kcal pour 100 g':'Portion : '+f.p+' · '+nf(f.k,0)+' kcal';
+  $('fpGramsBox').classList.toggle('hidden',!grams);$('fpQty').classList.toggle('hidden',grams);
+  if(grams)$('fpGrams').value=f.serving||100;
+  $('fpQty').innerHTML=[0.5,1,1.5,2,3].map(q=>`<button type="button" data-q="${q}" aria-pressed="${q===1}">${q===0.5?'½':q===1.5?'1½':q}</button>`).join('');
+  paintPick();
+}
+function pickKcal(){const f=fsSel;if(!f)return 0;if(f.k100!=null){const g=num($('fpGrams').value)||0;return Math.round(f.k100*g/100)}return Math.round(f.k*fsQty)}
+function paintPick(){$('fpAdd').textContent='Ajouter · '+nf(pickKcal(),0)+' kcal';$('fpQty').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.q)===fsQty))}
+function addPicked(){
+  const f=fsSel;if(!f)return;const k=pickKcal();
+  const p=f.k100!=null?(num($('fpGrams').value)||0)+' g':(fsQty===1?'':({0.5:'½',1.5:'1½'}[fsQty]||fsQty)+' × ')+f.p;
+  (form.items[fsMeal]=form.items[fsMeal]||[]).push({n:f.n,p,k});
+  closeFoods();paintItems();$('saveMsg').textContent='Ajouté. Pense à enregistrer ta journée.';
+}
+async function searchOnline(){
+  const q=$('fsQ').value.trim();if(q.length<2){$('fsOnlineMsg').textContent='Tape d\'abord le nom du produit.';return}
+  $('fsOnlineMsg').textContent='Recherche…';
+  try{const r=await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&json=1&page_size=15&fields=product_name,brands,nutriments,serving_quantity&search_terms='+encodeURIComponent(q));
+    if(!r.ok)throw 0;const d=await r.json();
+    fsOnlineRes=(d.products||[]).map(p=>({n:[p.product_name,p.brands&&String(p.brands).split(',')[0]].filter(Boolean).join(' · ').slice(0,60),p:'produit du commerce',k100:num(p.nutriments?.['energy-kcal_100g']),serving:num(p.serving_quantity)})).filter(p=>p.n&&p.k100!=null).slice(0,12);
+    $('fsOnlineMsg').textContent=fsOnlineRes.length?fsOnlineRes.length+' produits trouvés (valeurs pour 100 g).':'Aucun produit trouvé.';showList();
+  }catch(e){$('fsOnlineMsg').textContent='Recherche en ligne impossible pour le moment.'}
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('.addfood');if(a){openFoods(a.dataset.meal);return}
+  const r=e.target.closest('[data-rmfood]');if(r){const [k,i]=r.dataset.rmfood.split(':');form.items[k].splice(Number(i),1);paintItems();return}
+  const p=e.target.closest('[data-pick]');if(p){const [s,i]=p.dataset.pick.split(':');pickFood(s==='o'?fsOnlineRes[i]:allFoods()[i]);return}
+  const q=e.target.closest('#fpQty [data-q]');if(q){fsQty=Number(q.dataset.q);paintPick()}
+});
+$('fsQ').addEventListener('input',showList);
+$('fpGrams').addEventListener('input',paintPick);
+$('fsClose').addEventListener('click',closeFoods);
+$('foodSheet').addEventListener('click',e=>{if(e.target.id==='foodSheet')closeFoods()});
+$('fpBack').addEventListener('click',showList);
+$('fpAdd').addEventListener('click',addPicked);
+$('fsOnline').addEventListener('click',searchOnline);
+$('fcSave').addEventListener('click',async()=>{
+  const n=$('fcName').value.trim(),k=num($('fcK').value);if(!n||k==null){$('fsOnlineMsg').textContent='Indique un nom et les kcal.';return}
+  const f={n,p:$('fcPortion').value.trim()||'1 portion',k:Math.round(k)};
+  profile.customFoods=[f,...(profile.customFoods||[]).filter(x=>norm(x.n)!==norm(n))].slice(0,100);
+  try{await saveProfile()}catch(e){}
+  $('fcName').value='';$('fcPortion').value='';$('fcK').value='';pickFood(f);
+});
 function live(){
   const d=draft(),b=burn(d,d.weight),tot=mealK();
   $('kTot').textContent=tot==null?'—':nf(tot,0)+' kcal';
@@ -742,9 +846,9 @@ function loadForm(date){
   $('fWeight').value=e.weight??'';$('fSteps').value=e.steps??'';$('fIn').value=e.kcalIn??'';{const kc=e.kcal||{};for(const k of ['Matin','Midi','Soir','Coll'])$('fK'+k).value=kc[k.toLowerCase()]??'';if(!e.kcal&&e.kcalIn)$('fKMatin').value='';}
   $('fMatin').value=e.matin||'';$('fMidi').value=e.midi||'';$('fSoir').value=e.soir||'';$('fColl').value=e.coll||'';
   $('fSleep').value=e.sleep??'';$('fThoughts').value=e.thoughts||'';$('fWin').value=e.win||'';$('fPhoto').value='';$('aMin').value='';
-  form={why:[...(e.why||[])],water:e.water||0,energy:e.energy||0,mood:e.mood||0,sessions:sessOf(e).map(s=>({...s})),photoId:e.photoId||null,photoData:e.photoData||null,int:1};
+  form={items:JSON.parse(JSON.stringify(e.items||{})),why:[...(e.why||[])],water:e.water||0,energy:e.energy||0,mood:e.mood||0,sessions:sessOf(e).map(s=>({...s})),photoId:e.photoId||null,photoData:e.photoData||null,int:1};
   $('dayState').textContent=e.stepsSource==='iPhone'?'Pas reçus automatiquement de l\'iPhone.':entries[date]?'Journée déjà notée : tu peux la compléter.':date===today()?'Note ce que tu veux, tout est facultatif.':'';
-  $('saveMsg').textContent='';weighHint();paintForm();
+  $('saveMsg').textContent='';weighHint();paintForm();paintItems();
 }
 function weighHint(){
   const w=weighed(),last=w[w.length-1],d=$('fDate').value;
@@ -773,7 +877,7 @@ async function onSave(){
   const date=$('fDate').value||today(),wt=num($('fWeight').value);
   if(wt&&(wt<30||wt>300)){$('saveMsg').textContent='Vérifie le poids saisi.';return}
   if(num($('aMin').value))addSession();
-  const e={date,weight:wt,steps:num($('fSteps').value),kcalIn:mealK()??num($('fIn').value),kcal:{matin:num($('fKMatin').value),midi:num($('fKMidi').value),soir:num($('fKSoir').value),coll:num($('fKColl').value)},sessions:form.sessions,
+  const e={date,weight:wt,steps:num($('fSteps').value),kcalIn:mealK()??num($('fIn').value),items:form.items,kcal:{matin:num($('fKMatin').value),midi:num($('fKMidi').value),soir:num($('fKSoir').value),coll:num($('fKColl').value)},sessions:form.sessions,
     matin:$('fMatin').value.trim(),midi:$('fMidi').value.trim(),soir:$('fSoir').value.trim(),coll:$('fColl').value.trim(),why:form.why,
     sleep:num($('fSleep').value),water:form.water,energy:form.energy||null,mood:form.mood||null,
     thoughts:$('fThoughts').value.trim(),win:$('fWin').value.trim(),photoId:form.photoId,photoData:form.photoData,saved:entries[date]?.saved||Date.now()};
@@ -1151,7 +1255,7 @@ async function cloudStart(){
 }
 
 /* =========== MISE À JOUR DE L'APPLI =========== */
-const APP_VERSION='2026-12-20h';
+const APP_VERSION='2026-12-20i';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){const bar=document.createElement('button');bar.type='button';bar.textContent='Nouvelle version disponible : toucher pour mettre à jour';
