@@ -58,7 +58,7 @@ label,.lab{display:block;font-size:14px;font-weight:500;color:var(--mute);margin
   <div class="wrap">
     <h1 id="suTitle">Bienvenue</h1>
     <p class="lead" id="suLead">Fixons d'abord tes objectifs. Ça prend une minute.</p>
-    <div class="dots"><i></i><i></i><i></i><i></i></div>
+    <div class="dots"><i></i><i></i><i></i><i></i><i></i></div>
 
     <div class="card su" data-step="0">
       <h2>Toi</h2>
@@ -95,6 +95,19 @@ label,.lab{display:block;font-size:14px;font-weight:500;color:var(--mute);margin
       <input id="sSteps" type="number" inputmode="numeric" step="500" value="8000">
       <label for="sFreq" style="margin-top:14px">Me peser</label>
       <select id="sFreq"><option value="week">1 fois par semaine (conseillé)</option><option value="day">Tous les jours</option></select>
+    </div>
+
+    <div class="card su" data-step="4">
+      <h2>Mes dates perso</h2>
+      <p class="hint" style="margin-top:0">Des moments où tu veux être à un certain poids (une fête, un voyage…). Facultatif : tu peux aussi passer.</p>
+      <div id="sMsList" style="margin-top:10px"></div>
+      <label for="sMsName" style="margin-top:12px">Nom</label><input id="sMsName" maxlength="40" placeholder="Naissance de Mehdi, Fête de l'Aïd…">
+      <div class="g2" style="margin-top:12px">
+        <div><label for="sMsDate">Date</label><input id="sMsDate" type="date"></div>
+        <div><label for="sMsW">Poids voulu (kg)</label><input id="sMsW" type="number" inputmode="decimal" step="0.1"></div>
+      </div>
+      <button type="button" id="sMsAdd" style="width:100%;margin-top:12px">+ Ajouter cette date</button>
+      <p class="msg" id="sMsMsg" style="color:var(--warn)"></p>
     </div>
 
     <p class="msg" id="suMsg"></p>
@@ -296,8 +309,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
     </div>
   </details>
 
-  <div class="live"><span>Dépense du jour</span><b id="liveK">0 kcal</b></div>
-  <button class="cta" id="saveBtn" type="button">Enregistrer ma journée</button>
+  <div class="live"><span><small style="display:block;font-size:13px">Dépense du jour</small><b id="liveK">0 kcal</b></span><button id="saveBtn" type="button" style="background:#0b0b0c;color:var(--main);border:0;min-height:48px;padding:0 18px;font-size:17px">Enregistrer</button></div>
   <p class="msg" id="saveMsg" role="status"></p>
 </section>
 
@@ -550,9 +562,9 @@ function weekStats(){
 function streak(){let d=entries[today()]?today():addDays(today(),-1),n=0;while(entries[d]){n++;d=addDays(d,-1)}return n}
 
 /* =========== ASSISTANT DE DÉPART =========== */
-let suStep=0,suSex=null,suForced=false;
-function openSetup(first){
-  suForced=!profile.setupV2;
+let suStep=0,suSex=null,suForced=false,suMs=[];
+function openSetup(first,step=0){
+  suForced=!profile.setupV2;suMs=(profile.milestones||[]).map(m=>({...m}));
   $('app').classList.add('hidden');$('setup').classList.remove('hidden');
   $('suTitle').textContent=first?'Bienvenue':'Mes objectifs';
   $('suLead').textContent=first?'Fixons d\'abord tes objectifs. Ça prend une minute.':'Modifie ce que tu veux. Ton plan de départ reste gardé pour comparer.';
@@ -560,15 +572,30 @@ function openSetup(first){
   $('sAge').value=profile.age??'';$('sHeight').value=profile.height??'';
   $('sWeight').value=lastW()??'';$('sGoal').value=profile.goal??'';$('sDate').value=profile.targetDate||'';
   $('sSteps').value=profile.stepsGoal||8000;$('sFreq').value=profile.freq||'week';
-  suStep=0;paintSetup();scrollTo(0,0);
+  suStep=step;paintSetup();scrollTo(0,0);
+}
+function paintMs(){
+  const h=num($('sHeight').value);
+  $('sMsList').innerHTML=suMs.length?suMs.slice().sort((a,b)=>a.date<b.date?-1:1).map(m=>`<div class="sess"><div><b>${esc(m.name||'Ma date')}</b><small>${esc(fmtLong(m.date))}${m.weight?' · '+esc(kg(m.weight)):''}</small></div><button type="button" data-msrm="${esc(m.id)}">Retirer</button></div>`).join(''):'<p class="hint" style="margin:0">Aucune date pour l\'instant.</p>';
+}
+function addSuMs(){
+  const d=$('sMsDate').value,w=num($('sMsW').value),cur=num($('sWeight').value),g=num($('sGoal').value),h=num($('sHeight').value);
+  if(!d||d<=today()){$('sMsMsg').textContent='Choisis une date dans le futur.';return}
+  if(w!=null&&(w<35||w>300)){$('sMsMsg').textContent='Vérifie le poids.';return}
+  if(w!=null&&h&&w/((h/100)**2)<18.5){$('sMsMsg').textContent='Ce poids est sous le seuil santé pour ta taille.';return}
+  let warn='';
+  if(w!=null&&cur&&w<cur){const r=(cur-w)/Math.max(diffDays(today(),d)/7,1/7);if(r>Math.min(1,cur*0.01))warn='Attention : il faudrait perdre '+kg(r)+' par semaine, c\'est trop rapide pour être sain. Date ajoutée quand même.'}
+  suMs.push({id:Date.now().toString(36),date:d,weight:w,name:$('sMsName').value.trim()||null});
+  $('sMsName').value='';$('sMsDate').value='';$('sMsW').value='';$('sMsMsg').textContent=warn;paintMs();
 }
 function paintSetup(){
+  paintMs();
   document.querySelectorAll('.su').forEach(c=>c.classList.toggle('hidden',Number(c.dataset.step)!==suStep));
   document.querySelectorAll('.dots i').forEach((d,i)=>d.classList.toggle('on',i<=suStep));
   $('sSex').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===suSex));
   $('suBack').classList.toggle('hidden',suStep===0&&suForced);
   $('suBack').textContent=suStep===0?'Annuler':'Retour';
-  $('suNext').textContent=suStep===3?(suForced?'C\'est parti !':'Enregistrer'):'Suivant';
+  $('suNext').textContent=suStep===4?(suForced?'C\'est parti !':'Enregistrer'):'Suivant';
   $('suMsg').textContent='';
   previewSetup();
 }
@@ -604,14 +631,14 @@ function checkStep(){
 }
 async function setupNext(){
   const err=checkStep();if(err){$('suMsg').textContent=err;return}
-  if(suStep<3){suStep++;paintSetup();scrollTo(0,0);return}
+  if(suStep<4){suStep++;paintSetup();scrollTo(0,0);return}
   const w=num($('sWeight').value),first=!profile.goal;
   Object.assign(profile,{sex:suSex,age:num($('sAge').value),height:num($('sHeight').value),goal:num($('sGoal').value),
-    targetDate:$('sDate').value||null,stepsGoal:num($('sSteps').value)||8000,freq:$('sFreq').value,setupV2:true});
+    targetDate:$('sDate').value||null,stepsGoal:num($('sSteps').value)||8000,freq:$('sFreq').value,setupV2:true,setupV3:true,milestones:suMs});
   if(first){profile.startWeight=w;profile.startDate=today()}
   $('suNext').disabled=true;
   try{
-    if(w&&w!==lastW()){const e=entries[today()]||{date:today()};await saveEntry({...e,weight:w,saved:e.saved||Date.now()})}
+    if(w&&(first||!weighed().length||w!==lastW())){const e=entries[today()]||{date:today()};await saveEntry({...e,weight:w,saved:e.saved||Date.now()})}
     await saveProfile();
     $('setup').classList.add('hidden');$('app').classList.remove('hidden');
     await renderAll();show(first||suForced?'home':'plan');loadForm(today());
@@ -1009,6 +1036,8 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
 $('sSex').addEventListener('click',e=>{const b=e.target.closest('button');if(b){suSex=b.dataset.v;paintSetup()}});
 $('setup').addEventListener('input',previewSetup);
 $('suNext').addEventListener('click',setupNext);
+$('sMsAdd').addEventListener('click',addSuMs);
+$('sMsList').addEventListener('click',e=>{const b=e.target.closest('[data-msrm]');if(b){suMs=suMs.filter(m=>m.id!==b.dataset.msrm);paintMs()}});
 $('suBack').addEventListener('click',()=>{if(suStep===0){$('setup').classList.add('hidden');$('app').classList.remove('hidden')}else{suStep--;paintSetup()}});
 $('whyChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const w=b.dataset.why;form.why=form.why.includes(w)?form.why.filter(x=>x!==w):[...form.why,w];paintForm()});
 for(const k of ['energy','mood'])$(k).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=Number(b.dataset.v);form[k]=form[k]===v?0:v;paintForm()});
@@ -1098,6 +1127,8 @@ function start(note){
   $('photoHint').textContent=mode==='db'&&!assets?'Photos indisponibles ici.':'La photo reste privée.';
   if(mode==='db'&&!assets)$('fPhoto').disabled=true;
   if(!profile.setupV2){openSetup(!profile.goal);return}
+  if(profile.startWeight&&!weighed().length){const sd=profile.startDate||today();entries[sd]={...(entries[sd]||{}),date:sd,weight:profile.startWeight,upd:Date.now()};lsSave();cloudPushEntry(entries[sd])}
+  if(!profile.setupV3){openSetup(false,4);return}
   const lg=document.querySelector('#tab-log .card:last-of-type');if($('cloudCard').parentElement.id==='suCloudBox')lg.parentElement.insertBefore($('cloudCard'),lg);
   $('app').classList.remove('hidden');loadForm(today());renderAll();show('home');
 }
