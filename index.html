@@ -427,6 +427,15 @@ ul.lv{padding-left:20px;margin:8px 0 0}ul.lv li{margin:6px 0}
       <p style="margin:0">Connecté : <b id="cWho"></b></p>
       <p class="hint" id="cState"></p>
       <div class="g2" style="margin-top:12px"><button type="button" id="cSync">Synchroniser</button><button type="button" id="cOut">Me déconnecter</button></div>
+      <h3 style="margin:22px 0 6px;font-size:20px;text-transform:uppercase">Mes pas depuis l'iPhone</h3>
+      <p class="hint" style="margin-top:0">Crée ton code, puis colle-le dans le raccourci iPhone « Pas vers Coach ». Chaque soir, tes pas arrivent tout seuls. Créer un nouveau code désactive l'ancien.</p>
+      <button type="button" id="hMake" style="width:100%;margin-top:8px">Créer mon code Santé</button>
+      <div id="hBox" class="hidden" style="margin-top:12px">
+        <label for="hTok">Mon code (à copier dans le raccourci, ne le partage avec personne)</label>
+        <input id="hTok" readonly>
+        <button type="button" class="cta" id="hCopy" style="margin-top:8px;min-height:44px">Copier le code</button>
+        <p class="hint">Adresse du raccourci : https://ksyetgaytwicugvcexfz.supabase.co/functions/v1/sync-sante</p>
+      </div>
     </div>
     <p class="msg" id="cMsg" role="status"></p>
   </div>
@@ -724,7 +733,7 @@ function loadForm(date){
   $('fMatin').value=e.matin||'';$('fMidi').value=e.midi||'';$('fSoir').value=e.soir||'';$('fColl').value=e.coll||'';
   $('fSleep').value=e.sleep??'';$('fThoughts').value=e.thoughts||'';$('fWin').value=e.win||'';$('fPhoto').value='';$('aMin').value='';
   form={why:[...(e.why||[])],water:e.water||0,energy:e.energy||0,mood:e.mood||0,sessions:sessOf(e).map(s=>({...s})),photoId:e.photoId||null,photoData:e.photoData||null,int:1};
-  $('dayState').textContent=entries[date]?'Journée déjà notée : tu peux la compléter.':date===today()?'Note ce que tu veux, tout est facultatif.':'';
+  $('dayState').textContent=e.stepsSource==='iPhone'?'Pas reçus automatiquement de l\'iPhone.':entries[date]?'Journée déjà notée : tu peux la compléter.':date===today()?'Note ce que tu veux, tout est facultatif.':'';
   $('saveMsg').textContent='';weighHint();paintForm();
 }
 function weighHint(){
@@ -1111,6 +1120,17 @@ async function cloudAuth(kind){
 $('cSignup').addEventListener('click',()=>cloudAuth('up'));
 $('cLogin').addEventListener('click',()=>cloudAuth('in'));
 $('cSync').addEventListener('click',cloudSync);
+$('hMake').addEventListener('click',async()=>{
+  if(!sbUser){cloudSay('Connecte-toi d\'abord.');return}
+  try{
+    const b=crypto.getRandomValues(new Uint8Array(24)),tok='cm_'+btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(tok)))).map(x=>x.toString(16).padStart(2,'0')).join('');
+    const {error}=await sb.from('coach_health_keys').upsert({user_id:sbUser.id,key_hash:hash,created_at:new Date().toISOString()},{onConflict:'user_id'});
+    if(error)throw error;
+    $('hTok').value=tok;$('hBox').classList.remove('hidden');$('hMake').textContent='Créer un nouveau code';cloudSay('Code créé. Copie-le maintenant : il ne sera plus affiché ensuite.');
+  }catch(e){cloudSay('Impossible de créer le code. Vérifie ta connexion.')}
+});
+$('hCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('hTok').value);cloudSay('Code copié.')}catch(e){$('hTok').select();cloudSay('Sélectionne le code et copie-le.')}});
 $('cOut').addEventListener('click',async()=>{try{await sb.auth.signOut()}catch(e){}sbUser=null;paintCloud();cloudSay('Déconnecté. Tes données restent sur ce téléphone.')});
 $('suCloud').addEventListener('click',()=>{$('suCloudBox').appendChild($('cloudCard'));$('cloudCard').scrollIntoView({behavior:'smooth'})});
 async function cloudStart(){
@@ -1121,7 +1141,7 @@ async function cloudStart(){
 }
 
 /* =========== MISE À JOUR DE L'APPLI =========== */
-const APP_VERSION='2026-12-20d';
+const APP_VERSION='2026-12-20e';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){const bar=document.createElement('button');bar.type='button';bar.textContent='Nouvelle version disponible : toucher pour mettre à jour';
