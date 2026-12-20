@@ -359,15 +359,18 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   <div class="sheetIn">
     <div class="sheetTop"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="font-size:24px;text-transform:uppercase;margin:0" id="fsTitle">Ajouter</h2><button type="button" id="fsClose">Fermer</button></div>
     <input id="fsQ" type="search" placeholder="Rechercher : riz, pomme, kebab…" autocomplete="off" style="margin-top:12px"></div>
-    <button type="button" class="cta" id="scanBtn" style="margin-top:12px;min-height:48px">Scanner un code-barres</button>
+    <div class="g2" style="margin-top:12px">
+      <button type="button" class="cta" id="photoBtn" style="min-height:56px;font-size:16px">Photo du<br>code-barres</button>
+      <button type="button" id="scanBtn" style="min-height:56px;font-size:16px;border-color:var(--main);color:var(--main)">Scanner<br>en direct</button>
+    </div>
+    <input id="scanFile" type="file" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+    <p class="hint" id="photoMsg" style="margin:6px 0 0"></p>
     <div id="scanBox" class="hidden" style="margin-top:12px">
-      <div id="scanCam" style="width:100%;border-radius:14px;overflow:hidden;background:#000;min-height:220px"></div>
-      <p class="hint" id="scanMsg">Vise le code-barres du produit, bien à plat et éclairé.</p>
-      <button type="button" class="cta" id="scanNow" style="min-height:48px;margin-bottom:8px">Lire le code maintenant</button>
+      <div class="g2" style="margin-bottom:8px"><button type="button" class="cta" id="scanNow" style="min-height:48px">Lire maintenant</button><button type="button" id="scanStop">Arrêter</button></div>
+      <div id="scanCam" style="width:100%;border-radius:14px;overflow:hidden;background:#000;min-height:200px"></div>
       <div id="scanTmp" class="hidden"></div>
-      <div class="g2"><button type="button" id="scanStop">Annuler</button><label for="scanFile" style="display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:14px;margin:0;color:var(--ink);font-weight:600;cursor:pointer">Prendre une photo</label></div>
-      <input id="scanFile" type="file" accept="image/*" capture="environment" class="hidden">
-      <div class="g2" style="margin-top:10px;grid-template-columns:minmax(0,1fr) auto"><input id="scanCode" inputmode="numeric" placeholder="ou tape le code (13 chiffres)" maxlength="14"><button type="button" id="scanGo">OK</button></div>
+      <p class="hint" id="scanMsg">Vise le code-barres, à 15 cm, sans reflet.</p>
+      <div class="g2" style="margin-top:6px;grid-template-columns:minmax(0,1fr) auto"><input id="scanCode" inputmode="numeric" placeholder="ou tape les 13 chiffres" maxlength="14"><button type="button" id="scanGo">OK</button></div>
     </div>
 
     <div id="fsPick" class="hidden" style="margin-top:12px">
@@ -885,13 +888,14 @@ let qr=null;
 function loadQr(){return window.Html5Qrcode?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 async function stopScan(){try{if(qr&&qr.isScanning)await qr.stop()}catch(e){}try{qr?.clear()}catch(e){}qr=null}
 async function lookupCode(code){
-  code=String(code||'').replace(/\D/g,'');if(code.length<8){$('scanMsg').textContent='Code incomplet.';return}
-  $('scanMsg').textContent='Recherche du produit '+code+'…';
+  const say=t=>{$('scanMsg').textContent=t;$('photoMsg').textContent=t};
+  code=String(code||'').replace(/\D/g,'');if(code.length<8){say('Code incomplet.');return}
+  say('Recherche du produit '+code+'…');
   try{const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,product_name_fr,brands,nutriments,serving_quantity,product_quantity');
     const d=r.ok?await r.json():null,p=d&&d.product;
     const k100=p?num(p.nutriments?.['energy-kcal_100g']):null;
-    if(!p||k100==null){$('scanMsg').textContent='Produit inconnu ou sans calories. Cherche-le par son nom, ou crée ton aliment.';return}
-    await stopScan();$('scanBox').classList.add('hidden');
+    if(!p||k100==null){say('Produit inconnu ou sans calories. Cherche-le par son nom, ou crée ton aliment avec l\'étiquette.');return}
+    await stopScan();$('scanBox').classList.add('hidden');say('');
     const name=[p.product_name_fr||p.product_name,p.brands&&String(p.brands).split(',')[0]].filter(Boolean).join(' · ').slice(0,60)||'Produit '+code;
     pickFood({n:name,p:'produit scanné',k100,serving:num(p.serving_quantity)||num(p.product_quantity)||100});
   }catch(e){$('scanMsg').textContent='Recherche impossible (connexion ?). Réessaie.'}
@@ -915,11 +919,12 @@ $('scanNow').addEventListener('click',async()=>{
     lookupCode(txt);
   }catch(e){$('scanMsg').textContent='Code pas encore lisible : rapproche-toi un peu (15 cm), évite les reflets et réessaie. Sinon, « Prendre une photo ».'}
 });
+$('photoBtn').addEventListener('click',()=>{stopScan();$('scanBox').classList.add('hidden');$('scanFile').click()});
 $('scanStop').addEventListener('click',async()=>{await stopScan();$('scanBox').classList.add('hidden');showList()});
 $('scanGo').addEventListener('click',()=>lookupCode($('scanCode').value));
-$('scanFile').addEventListener('change',async()=>{const f=$('scanFile').files[0];if(!f)return;$('scanMsg').textContent='Lecture de la photo…';
+$('scanFile').addEventListener('change',async()=>{const f=$('scanFile').files[0];if(!f)return;const say=t=>{$('scanMsg').textContent=t;$('photoMsg').textContent=t};say('Lecture de la photo…');
   try{await loadQr();await stopScan();const q=new Html5Qrcode('scanCam',{formatsToSupport:FMTS(),verbose:false});const txt=await q.scanFile(f,false);try{q.clear()}catch(e){}lookupCode(txt)}
-  catch(e){$('scanMsg').textContent='Code-barres illisible sur la photo. Rapproche-toi ou tape le code.'}
+  catch(e){say('Code-barres illisible sur la photo. Reprends-la plus près et bien nette, ou tape les 13 chiffres après avoir touché « Scanner en direct ».')}
   $('scanFile').value='';
 });
 $('fcSave').addEventListener('click',async()=>{
@@ -1362,7 +1367,7 @@ async function cloudStart(){
 }
 
 /* =========== MISE À JOUR DE L'APPLI =========== */
-const APP_VERSION='2026-12-20r';
+const APP_VERSION='2026-12-20s';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){const bar=document.createElement('button');bar.type='button';bar.textContent='Nouvelle version disponible : toucher pour mettre à jour';
