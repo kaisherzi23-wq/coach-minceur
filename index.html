@@ -192,6 +192,15 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .phase{margin:6px 0 12px}
 .nonum-bar{display:flex;justify-content:flex-end;margin:-4px 0 8px}.nonum-bar button{min-height:36px;padding:4px 14px;font-size:14px}
 body.nonum .num,body.nonum #heroTitle,body.nonum .trackl,body.nonum #heroTrend,body.nonum #kNum,body.nonum #kBudget,body.nonum #weekOut,body.nonum #wkHero,body.nonum .mk,body.nonum .item b,body.nonum #kTot,body.nonum #kLeft,body.nonum #chart,body.nonum #hW,body.nonum #hWsub,body.nonum #hBmi,body.nonum .rk,body.nonum .lvbar,body.nonum #liveK,body.nonum .eatbar,body.nonum #hSteps{filter:blur(9px);pointer-events:none;user-select:none}
+.qbox{margin-top:12px;background:#121214;border:1px solid var(--line);border-radius:16px;padding:14px}
+.qhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.qhead b{display:block;font-size:17px}.qhead small{color:var(--mute);font-size:13px}
+.qscore{font-family:'Barlow Condensed',system-ui,sans-serif;font-weight:800;font-size:40px;line-height:1;text-align:right;white-space:nowrap}.qscore small{display:block;font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:600;margin-top:2px}
+.qbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#2a2a2e;margin:12px 0 6px}.qbar span{height:100%}
+.qleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute)}.qleg i{display:inline-block;width:9px;height:9px;border-radius:5px;margin-right:5px}
+.qrows{margin-top:10px}.qrow{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n c" "v t";gap:0 8px;padding:8px 0;border-top:1px solid var(--line)}.qrow>span:first-child{grid-area:n;font-weight:600}.qv{grid-area:v;font-size:15px}.qt{grid-area:t;color:var(--mute);font-size:13px;text-align:right}.qc{grid-area:c;text-align:right;font-size:14px}
+.qc.ok{color:var(--main)}.qc.low{color:#FFC94D}.qc.bad{color:#ff8a8a}.qc.trop{color:#FFC94D}.qc.na{color:var(--mute)}
+.qtip{margin:10px 0 0;font-size:15px;line-height:1.45}
+body.nonum .qscore,body.nonum .qv{filter:blur(9px)}
 .wkhero{text-align:center;margin:4px 0 14px}.wkhero .num{font-size:48px;color:var(--main);display:block;line-height:1.1}.wkhero small{color:var(--mute);font-size:14px}
 .chip{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:600;background:var(--soft);color:var(--main)}
 .budget{background:var(--soft);border:1px solid #3a4614;border-radius:16px;padding:14px;margin-top:14px}
@@ -351,6 +360,7 @@ body.nonum .num,body.nonum #heroTitle,body.nonum .trackl,body.nonum #heroTrend,b
     <div class="in">
       <p class="zone">1 · Mon total du jour</p>
       <div class="budget" style="margin-top:6px"><div id="kTot">—</div><span class="hint" id="kLeft" style="display:block;margin:4px 0 0"></span></div>
+      <div class="qbox" id="qDay"></div>
       <p class="zone">2 · Mes repas</p>
       <div class="mcards">
         <div class="mcard" style="--mc:#FFC94D">
@@ -1079,7 +1089,7 @@ function renderHome(){
   if(p&&p.remaining>0){
     const eat=eatTarget(e,w),diff=e.kcalIn?e.kcalIn-eat:null;
     $('kBudget').innerHTML=`<span class="lab">Mangé aujourd'hui / à manger pour perdre ${esc(kg(p.rate))} par semaine</span>`+eatBar(e.kcalIn||0,eat)+
-      '<p class="hint">Ton « à manger » monte quand tu marches ou fais du sport.</p>';
+      '<p class="hint">Ton « à manger » monte quand tu marches ou fais du sport.</p>'+(e.items?`<div class="qbox" style="margin-top:12px">${qualityHtml(dayQuality(e.items,w),true)}</div>`:'');
   }else $('kBudget').innerHTML='<span class="lab">Objectif atteint : mange à ta faim pour stabiliser.</span>';
 
   $('hMeals').innerHTML=mealsHtml(e);
@@ -1120,7 +1130,7 @@ function paintForm(){
 }
 function draft(){return {steps:num($('fSteps').value)||0,sessions:form.sessions,weight:num($('fWeight').value)}}
 const MEALS=['Matin','Midi','Soir','Coll'],MEAL_NAME={Matin:'petit-déjeuner',Midi:'déjeuner',Soir:'dîner',Coll:'grignotage'};
-const FOODS=[["Petit-déj","Pain baguette","1/4 de baguette (60 g)",160],["Petit-déj","Pain complet","1 tranche (30 g)",75],["Petit-déj","Pain de mie","1 tranche (25 g)",70],["Petit-déj","Biscotte","1 biscotte (8 g)",32],["Petit-déj","Croissant","1 croissant (45 g)",190],["Petit-déj","Pain au chocolat","1 pièce (65 g)",270],["Petit-déj","Brioche","1 tranche (35 g)",125],["Petit-déj","Beurre","1 noisette (10 g)",75],["Petit-déj","Confiture","1 c. à soupe (20 g)",50],["Petit-déj","Miel","1 c. à café (10 g)",30],["Petit-déj","Pâte à tartiner chocolat","1 c. à soupe (15 g)",80],["Petit-déj","Céréales du petit-déjeuner","1 bol (40 g)",150],["Petit-déj","Flocons d'avoine","40 g",150],["Petit-déj","Muesli","50 g",185],["Petit-déj","Café noir","1 tasse",2],["Petit-déj","Café sucré","1 tasse + 1 sucre",22],["Petit-déj","Thé sans sucre","1 tasse",1],["Petit-déj","Thé à la menthe sucré","1 verre (150 ml)",60],["Petit-déj","Sucre","1 morceau (5 g)",20],["Petit-déj","Jus d'orange","1 verre (200 ml)",90],["Laitiers","Lait demi-écrémé","1 verre (200 ml)",92],["Laitiers","Lait entier","1 verre (200 ml)",130],["Laitiers","Yaourt nature","1 pot (125 g)",65],["Laitiers","Yaourt aux fruits","1 pot (125 g)",110],["Laitiers","Yaourt grec","1 pot (150 g)",180],["Laitiers","Skyr","1 pot (150 g)",90],["Laitiers","Fromage blanc 0 %","100 g",45],["Laitiers","Fromage blanc 3 %","100 g",75],["Laitiers","Camembert","1 portion (30 g)",85],["Laitiers","Comté","1 portion (30 g)",125],["Laitiers","Emmental râpé","1 poignée (30 g)",115],["Laitiers","Feta","30 g",80],["Laitiers","Mozzarella","1/2 boule (60 g)",150],["Laitiers","Vache qui rit","1 portion (16 g)",40],["Laitiers","Crème fraîche","1 c. à soupe (15 g)",45],["Fruits","Pomme","1 moyenne (150 g)",80],["Fruits","Banane","1 moyenne (120 g)",105],["Fruits","Orange","1 moyenne (150 g)",70],["Fruits","Poire","1 moyenne (150 g)",85],["Fruits","Clémentine","1 fruit (60 g)",30],["Fruits","Kiwi","1 fruit (80 g)",45],["Fruits","Raisin","1 grappe (100 g)",70],["Fruits","Fraises","1 barquette (150 g)",50],["Fruits","Melon","1/4 (200 g)",70],["Fruits","Pastèque","1 tranche (300 g)",90],["Fruits","Dattes","3 dattes (24 g)",70],["Fruits","Compote sans sucre ajouté","1 pot (100 g)",55],["Fruits","Avocat","1/2 avocat (70 g)",140],["Fruits","Amandes","1 poignée (30 g)",175],["Fruits","Noix","1 poignée (30 g)",200],["Fruits","Cacahuètes grillées","1 poignée (30 g)",180],["Légumes","Salade verte","1 assiette (100 g)",15],["Légumes","Tomate","1 moyenne (120 g)",20],["Légumes","Concombre","1/2 (150 g)",18],["Légumes","Carottes","100 g",35],["Légumes","Haricots verts","1 assiette (200 g)",60],["Légumes","Brocoli","1 assiette (200 g)",60],["Légumes","Courgettes","1 assiette (200 g)",35],["Légumes","Épinards","1 assiette (200 g)",50],["Légumes","Ratatouille","1 assiette (200 g)",90],["Légumes","Petits pois","1 portion (150 g)",105],["Légumes","Soupe de légumes","1 bol (300 ml)",120],["Légumes","Chorba","1 bol (300 ml)",180],["Féculents","Pâtes cuites","1 assiette (200 g)",300],["Féculents","Riz blanc cuit","1 assiette (200 g)",260],["Féculents","Riz complet cuit","1 assiette (200 g)",260],["Féculents","Semoule cuite","1 assiette (200 g)",230],["Féculents","Boulgour cuit","1 assiette (200 g)",180],["Féculents","Quinoa cuit","1 portion (150 g)",180],["Féculents","Pommes de terre vapeur","2 moyennes (200 g)",160],["Féculents","Purée de pommes de terre","1 assiette (200 g)",200],["Féculents","Frites","1 portion (150 g)",420],["Féculents","Lentilles cuites","1 assiette (200 g)",230],["Féculents","Pois chiches cuits","1 portion (150 g)",210],["Féculents","Haricots rouges cuits","1 portion (150 g)",170],["Viandes et poissons","Blanc de poulet","1 filet (120 g)",180],["Viandes et poissons","Cuisse de poulet avec peau","1 cuisse (150 g)",280],["Viandes et poissons","Escalope de dinde","1 escalope (120 g)",135],["Viandes et poissons","Steak haché 5 %","1 steak (100 g)",140],["Viandes et poissons","Steak haché 15 %","1 steak (100 g)",230],["Viandes et poissons","Steak de bœuf","1 pièce (120 g)",190],["Viandes et poissons","Côtelettes d'agneau","2 côtelettes (120 g)",300],["Viandes et poissons","Merguez","2 merguez (100 g)",300],["Viandes et poissons","Saucisse de volaille","1 saucisse (100 g)",220],["Viandes et poissons","Viande hachée (bolognaise)","100 g",220],["Viandes et poissons","Jambon de dinde","1 tranche (40 g)",45],["Viandes et poissons","Cabillaud","1 filet (150 g)",120],["Viandes et poissons","Saumon","1 pavé (120 g)",240],["Viandes et poissons","Thon au naturel","1 boîte égouttée (100 g)",115],["Viandes et poissons","Sardines à l'huile","1 boîte égouttée (100 g)",210],["Viandes et poissons","Crevettes","100 g",95],["Viandes et poissons","Œuf","1 œuf (50 g)",70],["Viandes et poissons","Œufs au plat","2 œufs avec un peu de matière grasse",190],["Viandes et poissons","Œuf dur","1 œuf (50 g)",70],["Viandes et poissons","Œufs brouillés","2 œufs",200],["Viandes et poissons","Omelette","2 œufs",190],["Plats","Pizza margherita","1/2 pizza (200 g)",500],["Plats","Pizza garnie","1/2 pizza (220 g)",580],["Plats","Hamburger simple","1 burger",260],["Plats","Gros burger","1 burger",550],["Plats","Kebab (sandwich)","1 sandwich",700],["Plats","Tacos","1 tacos simple",750],["Plats","Sandwich poulet crudités","1 sandwich",450],["Plats","Couscous","1 assiette (400 g)",600],["Plats","Tajine de poulet","1 assiette (350 g)",450],["Plats","Lasagnes","1 part (300 g)",450],["Plats","Hachis parmentier","1 part (300 g)",400],["Plats","Quiche","1 part (150 g)",400],["Plats","Salade composée","1 assiette (300 g)",350],["Plats","Sushis / makis","6 pièces",250],["Plats","Brick au thon","1 brick",180],["Plats","Msemen","1 pièce (100 g)",300],["Sucré","Biscuits petit-beurre","4 biscuits",145],["Sucré","Chocolat noir","2 carrés (10 g)",55],["Sucré","Chocolat au lait","2 carrés (10 g)",55],["Sucré","Barre chocolatée","1 barre (50 g)",240],["Sucré","Gâteau","1 part (100 g)",380],["Sucré","Pâtisserie (éclair, tarte)","1 pièce",280],["Sucré","Glace","2 boules",200],["Sucré","Bonbons","1 poignée (30 g)",100],["Sucré","Corne de gazelle","1 pièce (40 g)",180],["Sucré","Makrout","1 pièce (50 g)",220],["Sucré","Baklava","1 pièce (40 g)",180],["Sucré","Chips","1 petit paquet (30 g)",160],["Boissons","Soda","1 canette (33 cl)",140],["Boissons","Soda zéro","1 canette (33 cl)",1],["Boissons","Jus de fruits","1 verre (200 ml)",90],["Boissons","Smoothie","1 bouteille (250 ml)",130],["Boissons","Eau","1 verre",0],["Sauces","Huile d'olive","1 c. à soupe (10 g)",90],["Sauces","Mayonnaise","1 c. à soupe (15 g)",105],["Sauces","Ketchup","1 c. à soupe (15 g)",18],["Sauces","Vinaigrette","1 c. à soupe (15 g)",70],["Sauces","Sauce blanche","1 portion (30 g)",120],["Sauces","Harissa","1 c. à café (5 g)",5]].map(([c,n,p,k])=>({c,n,p,k}));
+const FOODS=[["Petit-déj","Pain baguette","1/4 de baguette (60 g)",160,5,33,0.8,1.6],["Petit-déj","Pain complet","1 tranche (30 g)",75,2.7,13,0.6,2],["Petit-déj","Pain de mie","1 tranche (25 g)",70,2,12,1,0.8],["Petit-déj","Biscotte","1 biscotte (8 g)",32,1,6,0.5,0.4],["Petit-déj","Croissant","1 croissant (45 g)",190,3.6,20,10,1],["Petit-déj","Pain au chocolat","1 pièce (65 g)",270,5,30,14,1.6],["Petit-déj","Brioche","1 tranche (35 g)",125,3,18,5,0.7],["Petit-déj","Beurre","1 noisette (10 g)",75,0.1,0,8.2,0],["Petit-déj","Confiture","1 c. à soupe (20 g)",50,0.1,12.5,0,0.2],["Petit-déj","Miel","1 c. à café (10 g)",30,0,8,0,0],["Petit-déj","Pâte à tartiner chocolat","1 c. à soupe (15 g)",80,1,8.6,4.6,0.5],["Petit-déj","Céréales du petit-déjeuner","1 bol (40 g)",150,3,33,1.2,2],["Petit-déj","Flocons d'avoine","40 g",150,5.5,24,2.8,4],["Petit-déj","Muesli","50 g",185,5,33,3.5,4],["Petit-déj","Café noir","1 tasse",2,0.2,0,0,0],["Petit-déj","Café sucré","1 tasse + 1 sucre",22,0.2,5,0,0],["Petit-déj","Thé sans sucre","1 tasse",1,0,0.2,0,0],["Petit-déj","Thé à la menthe sucré","1 verre (150 ml)",60,0,15,0,0],["Petit-déj","Sucre","1 morceau (5 g)",20,0,5,0,0],["Petit-déj","Jus d'orange","1 verre (200 ml)",90,1.4,19,0.2,0.4],["Laitiers","Lait demi-écrémé","1 verre (200 ml)",92,6.6,9.6,3.2,0],["Laitiers","Lait entier","1 verre (200 ml)",130,6.4,9.4,7.2,0],["Laitiers","Yaourt nature","1 pot (125 g)",65,5,6,1.5,0],["Laitiers","Yaourt aux fruits","1 pot (125 g)",110,4,17,2,0.3],["Laitiers","Yaourt grec","1 pot (150 g)",180,6,6,15,0],["Laitiers","Skyr","1 pot (150 g)",90,15,6,0.3,0],["Laitiers","Fromage blanc 0 %","100 g",45,7.5,4,0.2,0],["Laitiers","Fromage blanc 3 %","100 g",75,7,4,3,0],["Laitiers","Camembert","1 portion (30 g)",85,6,0.1,6.6,0],["Laitiers","Comté","1 portion (30 g)",125,8.5,0,10,0],["Laitiers","Emmental râpé","1 poignée (30 g)",115,8.4,0,9,0],["Laitiers","Feta","30 g",80,4.2,0.5,6.4,0],["Laitiers","Mozzarella","1/2 boule (60 g)",150,11,0.6,11,0],["Laitiers","Vache qui rit","1 portion (16 g)",40,2,1,3.4,0],["Laitiers","Crème fraîche","1 c. à soupe (15 g)",45,0.4,0.5,4.5,0],["Fruits","Pomme","1 moyenne (150 g)",80,0.4,19,0.3,2.4],["Fruits","Banane","1 moyenne (120 g)",105,1.3,24,0.3,2.4],["Fruits","Orange","1 moyenne (150 g)",70,1.4,14,0.2,3],["Fruits","Poire","1 moyenne (150 g)",85,0.6,19,0.3,4.5],["Fruits","Clémentine","1 fruit (60 g)",30,0.5,6.5,0.1,1],["Fruits","Kiwi","1 fruit (80 g)",45,0.9,9,0.4,2.4],["Fruits","Raisin","1 grappe (100 g)",70,0.7,16,0.2,1],["Fruits","Fraises","1 barquette (150 g)",50,1,9,0.4,3],["Fruits","Melon","1/4 (200 g)",70,1.6,14,0.4,1.8],["Fruits","Pastèque","1 tranche (300 g)",90,1.8,21,0.6,1.2],["Fruits","Dattes","3 dattes (24 g)",70,0.6,16,0.1,1.8],["Fruits","Compote sans sucre ajouté","1 pot (100 g)",55,0.3,12,0.1,1.5],["Fruits","Avocat","1/2 avocat (70 g)",140,1.4,1.5,14,4.7],["Fruits","Amandes","1 poignée (30 g)",175,6.3,2.5,15,3.7],["Fruits","Noix","1 poignée (30 g)",200,4.5,2,19.5,2],["Fruits","Cacahuètes grillées","1 poignée (30 g)",180,7.5,3.5,15,2.4],["Légumes","Salade verte","1 assiette (100 g)",15,1.3,1.7,0.2,1.5],["Légumes","Tomate","1 moyenne (120 g)",20,1,3.5,0.3,1.4],["Légumes","Concombre","1/2 (150 g)",18,1,2.8,0.2,1],["Légumes","Carottes","100 g",35,0.8,6.5,0.3,2.7],["Légumes","Haricots verts","1 assiette (200 g)",60,4,9,0.4,6],["Légumes","Brocoli","1 assiette (200 g)",60,5.5,4,0.8,5.4],["Légumes","Courgettes","1 assiette (200 g)",35,2.4,4,0.6,2],["Légumes","Épinards","1 assiette (200 g)",50,5.8,1.8,0.8,5],["Légumes","Ratatouille","1 assiette (200 g)",90,2.4,9,5,4],["Légumes","Petits pois","1 portion (150 g)",105,8,15,0.6,8],["Légumes","Soupe de légumes","1 bol (300 ml)",120,2.5,15,4,4],["Légumes","Chorba","1 bol (300 ml)",180,11,20,5,4],["Féculents","Pâtes cuites","1 assiette (200 g)",300,10.5,60,1.6,3.5],["Féculents","Riz blanc cuit","1 assiette (200 g)",260,5,57,0.6,0.8],["Féculents","Riz complet cuit","1 assiette (200 g)",260,5.5,54,2,3.6],["Féculents","Semoule cuite","1 assiette (200 g)",230,7.5,46,1,2.6],["Féculents","Boulgour cuit","1 assiette (200 g)",180,6,37,0.5,7],["Féculents","Quinoa cuit","1 portion (150 g)",180,6.6,32,2.8,4],["Féculents","Pommes de terre vapeur","2 moyennes (200 g)",160,4,34,0.2,3.6],["Féculents","Purée de pommes de terre","1 assiette (200 g)",200,4,26,8,2.6],["Féculents","Frites","1 portion (150 g)",420,5,57,19,5],["Féculents","Lentilles cuites","1 assiette (200 g)",230,18,34,1,16],["Féculents","Pois chiches cuits","1 portion (150 g)",210,11,30,3.8,9],["Féculents","Haricots rouges cuits","1 portion (150 g)",170,12,25,0.8,10],["Viandes et poissons","Blanc de poulet","1 filet (120 g)",180,37,0,4,0],["Viandes et poissons","Cuisse de poulet avec peau","1 cuisse (150 g)",280,30,0,18,0],["Viandes et poissons","Escalope de dinde","1 escalope (120 g)",135,30,0,1.5,0],["Viandes et poissons","Steak haché 5 %","1 steak (100 g)",140,21,0,5,0],["Viandes et poissons","Steak haché 15 %","1 steak (100 g)",230,19,0,15,0],["Viandes et poissons","Steak de bœuf","1 pièce (120 g)",190,32,0,7,0],["Viandes et poissons","Côtelettes d'agneau","2 côtelettes (120 g)",300,24,0,23,0],["Viandes et poissons","Merguez","2 merguez (100 g)",300,14,1,27,0],["Viandes et poissons","Saucisse de volaille","1 saucisse (100 g)",220,13,3,17,0],["Viandes et poissons","Viande hachée (bolognaise)","100 g",220,15,5,15,1],["Viandes et poissons","Jambon de dinde","1 tranche (40 g)",45,8,0.6,1.2,0],["Viandes et poissons","Cabillaud","1 filet (150 g)",120,27,0,1,0],["Viandes et poissons","Saumon","1 pavé (120 g)",240,24,0,16,0],["Viandes et poissons","Thon au naturel","1 boîte égouttée (100 g)",115,26,0,1,0],["Viandes et poissons","Sardines à l'huile","1 boîte égouttée (100 g)",210,24,0,13,0],["Viandes et poissons","Crevettes","100 g",95,20,0,1.3,0],["Viandes et poissons","Œuf","1 œuf (50 g)",70,6.3,0.3,5,0],["Viandes et poissons","Œufs au plat","2 œufs avec un peu de matière grasse",190,12.6,0.6,15,0],["Viandes et poissons","Œuf dur","1 œuf (50 g)",70,6.3,0.3,5,0],["Viandes et poissons","Œufs brouillés","2 œufs",200,13,1.5,15,0],["Viandes et poissons","Omelette","2 œufs",190,12.6,0.6,14,0],["Plats","Pizza margherita","1/2 pizza (200 g)",500,20,62,18,4],["Plats","Pizza garnie","1/2 pizza (220 g)",580,24,64,24,4],["Plats","Hamburger simple","1 burger",260,13,30,10,1.5],["Plats","Gros burger","1 burger",550,28,42,30,2.5],["Plats","Kebab (sandwich)","1 sandwich",700,32,65,32,4],["Plats","Tacos","1 tacos simple",750,30,70,38,4],["Plats","Sandwich poulet crudités","1 sandwich",450,25,48,16,3],["Plats","Couscous","1 assiette (400 g)",600,32,70,20,8],["Plats","Tajine de poulet","1 assiette (350 g)",450,32,30,22,6],["Plats","Lasagnes","1 part (300 g)",450,24,36,22,3],["Plats","Hachis parmentier","1 part (300 g)",400,20,32,20,3],["Plats","Quiche","1 part (150 g)",400,12,30,26,1.5],["Plats","Salade composée","1 assiette (300 g)",350,15,30,18,6],["Plats","Sushis / makis","6 pièces",250,10,45,3,1.5],["Plats","Brick au thon","1 brick",180,8,15,10,0.5],["Plats","Msemen","1 pièce (100 g)",300,6,40,13,1.5],["Sucré","Biscuits petit-beurre","4 biscuits",145,2.5,24,4.5,0.8],["Sucré","Chocolat noir","2 carrés (10 g)",55,0.8,3.2,4,1],["Sucré","Chocolat au lait","2 carrés (10 g)",55,0.8,5.5,3.2,0.2],["Sucré","Barre chocolatée","1 barre (50 g)",240,3,30,12,1],["Sucré","Gâteau","1 part (100 g)",380,5,50,18,1.5],["Sucré","Pâtisserie (éclair, tarte)","1 pièce",280,4,35,14,1],["Sucré","Glace","2 boules",200,3.5,26,9,0.5],["Sucré","Bonbons","1 poignée (30 g)",100,1,24,0,0],["Sucré","Corne de gazelle","1 pièce (40 g)",180,3.5,20,9,1.2],["Sucré","Makrout","1 pièce (50 g)",220,2.5,30,10,1.5],["Sucré","Baklava","1 pièce (40 g)",180,3,20,10,1],["Sucré","Chips","1 petit paquet (30 g)",160,2,15,10,1.3],["Boissons","Soda","1 canette (33 cl)",140,0,35,0,0],["Boissons","Soda zéro","1 canette (33 cl)",1,0,0,0,0],["Boissons","Jus de fruits","1 verre (200 ml)",90,1,21,0.2,0.4],["Boissons","Smoothie","1 bouteille (250 ml)",130,1.5,29,0.5,2.5],["Boissons","Eau","1 verre",0,0,0,0,0],["Sauces","Huile d'olive","1 c. à soupe (10 g)",90,0,0,10,0],["Sauces","Mayonnaise","1 c. à soupe (15 g)",105,0.2,0.2,11.5,0],["Sauces","Ketchup","1 c. à soupe (15 g)",18,0.2,4,0,0.1],["Sauces","Vinaigrette","1 c. à soupe (15 g)",70,0,0.5,7.5,0],["Sauces","Sauce blanche","1 portion (30 g)",120,1.5,4,11,0],["Sauces","Harissa","1 c. à café (5 g)",5,0.2,0.6,0.2,0.3]].map(([c,n,p,k,pr,g,l,fi])=>({c,n,p,k,m:{p:pr,g,l,f:fi}}));
 const norm=s=>String(s||'').toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const stem=w=>w.length>3?w.replace(/(s|x)$/,''):w;
 const STOP=new Set(['de','du','des','la','le','les','au','aux','a','et','en','un','une','d','l']);
@@ -1191,12 +1201,15 @@ function pickFood(f){
   $('fpQty').innerHTML=[0.5,1,1.5,2,3].map(q=>`<button type="button" data-q="${q}" aria-pressed="${q===1}">${q===0.5?'½':q===1.5?'1½':q}</button>`).join('');
   paintPick();
 }
+const scaleM=(m,r)=>m?Object.fromEntries(Object.entries(m).map(([k,v])=>[k,v==null?null:Math.round(v*r*10)/10])):undefined;
+function pickMacros(){const f=fsSel;if(!f)return;if(f.k100!=null)return f.m100?scaleM(f.m100,(num($('fpGrams').value)||0)/100):undefined;return f.m?scaleM(f.m,fsQty):undefined}
+const offM=n=>{if(!n)return;const g=k=>num(n[k]);const m={p:g('proteins_100g'),g:g('carbohydrates_100g'),l:g('fat_100g'),f:g('fiber_100g')};return m.p==null&&m.g==null&&m.l==null?undefined:m};
 function pickKcal(){const f=fsSel;if(!f)return 0;if(f.k100!=null){const g=num($('fpGrams').value)||0;return Math.round(f.k100*g/100)}return Math.round(f.k*fsQty)}
 function paintPick(){$('fpAdd').textContent='Ajouter · '+nf(pickKcal(),0)+' kcal';$('fpQty').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.q)===fsQty))}
 function addPicked(){
   const f=fsSel;if(!f)return;const k=pickKcal();
   const p=f.k100!=null?(num($('fpGrams').value)||0)+' g':(fsQty===1?'':({0.5:'½',1.5:'1½'}[fsQty]||fsQty)+' × ')+f.p;
-  (form.items[fsMeal]=form.items[fsMeal]||[]).push({n:f.n,p,k});
+  const m=pickMacros();(form.items[fsMeal]=form.items[fsMeal]||[]).push({n:f.n,p,k,...(m?{m}:{})});
   closeFoods();paintItems();
 }
 async function searchOnline(){
@@ -1204,7 +1217,7 @@ async function searchOnline(){
   $('fsOnlineMsg').textContent='Recherche…';
   try{const r=await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&json=1&page_size=15&fields=product_name,brands,nutriments,serving_quantity&search_terms='+encodeURIComponent(q));
     if(!r.ok)throw 0;const d=await r.json();
-    fsOnlineRes=(d.products||[]).map(p=>({n:[p.product_name,p.brands&&String(p.brands).split(',')[0]].filter(Boolean).join(' · ').slice(0,60),p:'produit du commerce',k100:num(p.nutriments?.['energy-kcal_100g']),serving:num(p.serving_quantity)})).filter(p=>p.n&&p.k100!=null).slice(0,12);
+    fsOnlineRes=(d.products||[]).map(p=>({n:[p.product_name,p.brands&&String(p.brands).split(',')[0]].filter(Boolean).join(' · ').slice(0,60),p:'produit du commerce',k100:num(p.nutriments?.['energy-kcal_100g']),m100:offM(p.nutriments),serving:num(p.serving_quantity)})).filter(p=>p.n&&p.k100!=null).slice(0,12);
     $('fsOnlineMsg').textContent=fsOnlineRes.length?fsOnlineRes.length+' produits trouvés (valeurs pour 100 g).':'Aucun produit trouvé.';if($('fsPick').classList.contains('hidden'))showList();
   }catch(e){$('fsOnlineMsg').textContent='Recherche en ligne impossible pour le moment.'}
 }
@@ -1236,7 +1249,7 @@ async function lookupCode(code){
     if(!p||k100==null){say('Produit inconnu ou sans calories. Cherche-le par son nom, ou crée ton aliment avec l\'étiquette.');return}
     await stopScan();$('scanBox').classList.add('hidden');say('');
     const name=[p.product_name_fr||p.product_name,p.brands&&String(p.brands).split(',')[0]].filter(Boolean).join(' · ').slice(0,60)||'Produit '+code;
-    pickFood({n:name,p:'produit scanné',k100,serving:num(p.serving_quantity)||num(p.product_quantity)||100});
+    pickFood({n:name,p:'produit scanné',k100,m100:offM(p.nutriments),serving:num(p.serving_quantity)||num(p.product_quantity)||100});
   }catch(e){$('scanMsg').textContent='Recherche impossible (connexion ?). Réessaie.'}
 }
 const FMTS=()=>window.Html5QrcodeSupportedFormats?[Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,Html5QrcodeSupportedFormats.UPC_A,Html5QrcodeSupportedFormats.UPC_E]:undefined;
@@ -1275,10 +1288,62 @@ $('fcSave').addEventListener('click',async()=>{
   try{await saveProfile()}catch(e){}
   $('fcName').value='';$('fcPortion').value='';$('fcK').value='';$('fc100').value='';$('fcG').value='';pickFood(f);
 });
+/* =========== QUALITÉ NUTRITIONNELLE DU JOUR =========== */
+/* repères : protéines 1,2 g/kg de poids ajusté (ESPEN, Leidy 2015, ~25-30 g par repas), lipides 35-40 % de l'énergie et glucides 40-55 % (ANSES),
+   fibres 30 g/j (ANSES), au moins 25 g (OMS). Les aliments sans détail ne sont pas comptés : on affiche la part couverte. */
+function macroTargets(w){
+  const hm=(profile.height||175)/100,ideal=25*hm*hm,adj=w>ideal?ideal+0.25*(w-ideal):w;
+  return {p:Math.max(60,Math.round(1.2*adj/5)*5),f:30,lPct:[30,40],gPct:[40,55]};
+}
+function dayQuality(items,w){
+  const all=MEALS.flatMap(k=>items[k]||[]),K=all.reduce((a,x)=>a+(x.k||0),0);
+  if(!all.length||K<=0)return null;
+  const sum=key=>{let s=0,kc=0;for(const x of all){const v=x.m?.[key];if(v!=null){s+=v;kc+=x.k||0}}return {s,kc}};
+  const P=sum('p'),G=sum('g'),L=sum('l'),F=sum('f'),T=macroTargets(w||lastW()||80);
+  const full=all.filter(x=>x.m&&x.m.p!=null&&x.m.g!=null&&x.m.l!=null),fk=full.reduce((a,x)=>a+x.k,0);
+  const pE=full.reduce((a,x)=>a+4*x.m.p,0),gE=full.reduce((a,x)=>a+4*x.m.g,0),lE=full.reduce((a,x)=>a+9*x.m.l,0),E=pE+gE+lE;
+  const pct=E>0?{p:pE/E*100,g:gE/E*100,l:lE/E*100}:null;
+  const mealsN=MEALS.filter(k=>(items[k]||[]).length).length,dayDone=mealsN>=3||new Date().getHours()>=20;
+  const frac=dayDone?1:Math.max(1/3,mealsN/3),ratio=(v,t)=>Math.max(0,Math.min(1,v/(t*frac)));
+  const inRange=(v,[a,b])=>v>=a&&v<=b?1:Math.max(0,1-(v<a?a-v:v-b)/15);
+  const sc={p:ratio(P.s,T.p),f:ratio(F.s,T.f),l:pct?inRange(pct.l,T.lPct):null,g:pct?inRange(pct.g,T.gPct):null};
+  const wts={p:35,f:25,l:20,g:20};let tot=0,ws=0;for(const k in sc)if(sc[k]!=null){tot+=sc[k]*wts[k];ws+=wts[k]}
+  const score=ws?Math.round(tot/ws*100):null;
+  return {K,P:P.s,G:G.s,L:L.s,F:F.s,T,pct,score,cover:Math.round(fk/K*100),fibCover:Math.round(F.kc/K*100),mealsN,dayDone,frac};
+}
+function verdict(kind,q){
+  const T=q.T,late=!q.dayDone;
+  if(kind==='p'){const r=q.P/(T.p*q.frac);return r>=0.9?(q.P>T.p*1.8?['trop','Beaucoup']:['ok','Assez']):r>=0.6?['low',late?'En cours':'Un peu juste']:['bad',late?'À compléter':'Pas assez']}
+  if(kind==='f'){const r=q.F/(T.f*q.frac);return r>=0.83?['ok','Assez']:r>=0.5?['low',late?'En cours':'Un peu juste']:['bad',late?'À compléter':'Pas assez']}
+  if(!q.pct)return ['na','—'];
+  const v=kind==='g'?q.pct.g:q.pct.l,[a,b]=kind==='g'?T.gPct:T.lPct;
+  return v<a-5?['low','Peu']:v>b+5?['bad','Trop']:v>b?['low','Un peu trop']:['ok','Équilibré'];
+}
+function qualityHtml(q,compact){
+  if(!q)return '<p class="hint" style="margin:0">Ajoute tes aliments : la qualité de ta journée se calcule toute seule.</p>';
+  const lab=q.score==null?'—':q.score>=80?'Très bien':q.score>=60?'Bien':q.score>=40?'Moyen':'À améliorer';
+  const col=q.score==null?'var(--mute)':q.score>=80?'var(--main)':q.score>=60?'#7ee081':q.score>=40?'#FFC94D':'#ff8a8a';
+  const bar=q.pct?`<div class="qbar" role="img" aria-label="Répartition : protéines ${Math.round(q.pct.p)} %, glucides ${Math.round(q.pct.g)} %, lipides ${Math.round(q.pct.l)} %"><span style="width:${q.pct.p}%;background:#38BDF8"></span><span style="width:${q.pct.g}%;background:#FFC94D"></span><span style="width:${q.pct.l}%;background:#FF6FB5"></span></div>
+    <div class="qleg"><span><i style="background:#38BDF8"></i>Protéines ${Math.round(q.pct.p)} %</span><span><i style="background:#FFC94D"></i>Glucides ${Math.round(q.pct.g)} %</span><span><i style="background:#FF6FB5"></i>Lipides ${Math.round(q.pct.l)} %</span></div>`:'';
+  const row=(k,name,val,target)=>{const [c,t]=verdict(k,q);return `<div class="qrow"><span>${name}</span><span class="qv">${val}</span><span class="qt">${target}</span><b class="qc ${c}">${c==='ok'?'✓ ':''}${t}</b></div>`};
+  const rows=row('p','Protéines',nf(q.P,0)+' g','objectif '+q.T.p+' g')+row('f','Fibres',nf(q.F,0)+' g','objectif 30 g')+
+    row('g','Glucides',nf(q.G,0)+' g',q.pct?'idéal 40–55 %':'')+row('l','Lipides',nf(q.L,0)+' g',q.pct?'idéal 30–40 %':'');
+  const tips=[];
+  if(q.dayDone&&q.P<q.T.p*0.9){const miss=Math.round((q.T.p-q.P)/5)*5;tips.push(`Il manque environ ${miss} g de protéines : 150 g de skyr (15 g), 2 œufs (13 g), un filet de poulet (37 g) ou une assiette de lentilles (18 g).`)}
+  if(!q.dayDone&&q.P<q.T.p*q.frac*0.8)tips.push('Pense à une source de protéines au prochain repas : viande, poisson, œufs, laitage ou légumineuses.');
+  if(q.dayDone&&q.F<25)tips.push(`Fibres à ${nf(q.F,0)} g : ajoute des légumes, des légumineuses, un fruit ou du pain complet.`);
+  if(q.pct&&q.pct.l>45)tips.push('Beaucoup de gras aujourd\'hui : regarde les sauces, fritures et fromages.');
+  if(q.pct&&q.pct.g>60)tips.push('Beaucoup de glucides : garde-en une partie en féculents complets et ajoute une source de protéines.');
+  return `<div class="qhead"><span><b>Qualité de ma journée</b><small>${q.dayDone?'':'Journée en cours : objectifs comptés au prorata de tes repas'}</small></span><span class="qscore" style="color:${col}">${q.score??'—'}<small>/100 · ${lab}</small></span></div>${bar}
+    ${compact?'':`<div class="qrows">${rows}</div>`}
+    ${tips.length?`<p class="qtip">💡 ${esc(tips[0])}</p>`:''}
+    <p class="hint" style="margin:6px 0 0">${q.cover<100?`Calculé sur ${q.cover} % de tes calories : les aliments sans détail nutritionnel ne sont pas comptés.`:'Repères ANSES et études sur les protéines (Leidy 2015).'}</p>`;
+}
 function live(){
   const d=draft(),b=burn(d,d.weight),tot=mealK();
   {const tg=eatTarget(d,d.weight);$('kTot').innerHTML=tg!=null?eatBar(tot||0,tg):(tot==null?'—':nf(tot,0)+' kcal')}
   $('kLeft').textContent=tot==null?'Ajoute tes aliments dans tes repas : le total se fait tout seul.':'';
+  $('qDay').innerHTML=qualityHtml(dayQuality(form.items||{},d.weight||lastW()));
   $('liveK').textContent=nf(b.total,0)+' kcal';
   $('stW').textContent=d.weight?kg(d.weight):'';
   $('stS').textContent=[d.steps?nf(d.steps,0)+' pas':'',d.sessions.length?d.sessions.length+' séance'+(d.sessions.length>1?'s':''):''].filter(Boolean).join(' · ');
@@ -1653,7 +1718,7 @@ function renderRecipes(){
 function addRecipe(i,k){
   const r=RECETTES[i];if(!r)return;
   if($('fDate').value!==today())loadForm(today());
-  (form.items[k]=form.items[k]||[]).push({n:r.n,p:'1 portion (recette)',k:r.k});
+  (form.items[k]=form.items[k]||[]).push({n:r.n,p:'1 portion (recette)',k:r.k,...(r.pr?{m:{p:r.pr,g:null,l:null,f:r.fi}}:{})});
   paintItems();show('day');
   setTimeout(()=>{const c=$('it'+k);if(c)c.scrollIntoView({block:'center'})},60);
 }
@@ -1815,7 +1880,7 @@ async function cloudStart(){
 }
 
 /* =========== MISE À JOUR DE L'APPLI =========== */
-const APP_VERSION='2026-12-20zh';
+const APP_VERSION='2026-12-20zi';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){const bar=document.createElement('button');bar.type='button';bar.textContent='Nouvelle version disponible : toucher pour mettre à jour';
