@@ -325,7 +325,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
     </div>
   </details>
 
-  <div class="live"><span><small style="display:block;font-size:13px">Dépense du jour</small><b id="liveK">0 kcal</b></span><button id="saveBtn" type="button" style="background:#0b0b0c;color:var(--main);border:0;min-height:48px;padding:0 18px;font-size:17px">Enregistrer</button></div>
+  <div class="live"><span><small style="display:block;font-size:13px">Dépense du jour</small><b id="liveK">0 kcal</b></span><span id="autoTag" style="font-size:13px;font-weight:600;text-align:right">Enregistrement<br>automatique</span></div>
   <p class="msg" id="saveMsg" role="status"></p>
 </section>
 
@@ -929,7 +929,7 @@ async function onSave(quiet){
     matin:$('fMatin').value.trim(),midi:$('fMidi').value.trim(),soir:$('fSoir').value.trim(),coll:$('fColl').value.trim(),why:form.why,
     sleep:num($('fSleep').value),water:form.water,energy:form.energy||null,mood:form.mood||null,
     thoughts:$('fThoughts').value.trim(),win:$('fWin').value.trim(),photoId:form.photoId,photoData:form.photoData,saved:entries[date]?.saved||Date.now()};
-  if(!quiet)$('saveBtn').disabled=true;
+  
   try{
     await saveEntry(e);
     if(quiet){$('saveMsg').textContent='Enregistré automatiquement à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'.';renderHome();return}
@@ -938,7 +938,6 @@ async function onSave(quiet){
     $('saveMsg').textContent=e.weight&&p?.perWeek>0.05?'Bravo ! Ta courbe baisse de '+kg(p.perWeek)+' par semaine. Plan mis à jour.':
       'Enregistré : '+nf(b.total,0)+' kcal dépensées'+(e.steps>=(profile.stepsGoal||8000)?', objectif de pas atteint !':'.');
   }catch(err){$('saveMsg').textContent='Échec de l\'enregistrement. Vérifie ta connexion et réessaie.'}
-  $('saveBtn').disabled=false;
 }
 
 /* =========== MON PLAN =========== */
@@ -1224,7 +1223,6 @@ $('tab-day').addEventListener('input',e=>{if(e.target.id==='fWeight')paintForm()
 $('tab-day').addEventListener('click',e=>{if(e.target.closest('#whyChips button,#energy button,#mood button,#wPlus,#wMinus,#addSess,[data-rm],#stepQuick button'))autoSave()});
 $('fDate').addEventListener('change',()=>loadForm($('fDate').value||today()));
 $('fPhoto').addEventListener('change',onPhoto);
-$('saveBtn').addEventListener('click',onSave);
 $('cW').addEventListener('click',()=>{chartMode='w';$('cW').setAttribute('aria-pressed','true');$('cB').setAttribute('aria-pressed','false');drawChart()});
 $('cB').addEventListener('click',()=>{chartMode='b';$('cB').setAttribute('aria-pressed','true');$('cW').setAttribute('aria-pressed','false');drawChart()});
 $('editGoals').addEventListener('click',()=>openSetup(false));
@@ -1306,7 +1304,7 @@ async function cloudStart(){
 }
 
 /* =========== MISE À JOUR DE L'APPLI =========== */
-const APP_VERSION='2026-12-20l';
+const APP_VERSION='2026-12-20m';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){const bar=document.createElement('button');bar.type='button';bar.textContent='Nouvelle version disponible : toucher pour mettre à jour';
