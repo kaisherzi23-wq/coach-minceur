@@ -1086,8 +1086,8 @@ async function cloudSync(){
     else if(profile.setupV2)await cloudPushProfile();
     for(const e of toSend)await cloudPushEntry(e);
     lsSave();lastSync=Date.now();cloudSay('À jour.');paintCloud();
-    if(profile.setupV2&&!$('setup').classList.contains('hidden')){const lg=document.querySelector('#tab-log .card:last-of-type');lg.parentElement.insertBefore($('cloudCard'),lg);$('setup').classList.add('hidden');$('app').classList.remove('hidden');loadForm(today());show('home')}
-    if(!$('app').classList.contains('hidden'))await renderAll();
+    if(profile.setupV2&&!$('setup').classList.contains('hidden')&&suStep===0)openApp();
+    else if(!$('app').classList.contains('hidden'))await renderAll();
   }catch(err){cloudSay('La synchronisation a échoué. Vérifie ta connexion et réessaie.')}
 }
 function paintCloud(){
@@ -1121,7 +1121,7 @@ async function cloudStart(){
 }
 
 /* =========== MISE À JOUR DE L'APPLI =========== */
-const APP_VERSION='2026-12-20c';
+const APP_VERSION='2026-12-20d';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){const bar=document.createElement('button');bar.type='button';bar.textContent='Nouvelle version disponible : toucher pour mettre à jour';
@@ -1130,6 +1130,14 @@ async function checkUpdate(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 
+/* le profil est prêt : remettre le poids de départ s'il manque, demander les dates perso une fois, puis ouvrir l'appli */
+function openApp(){
+  if(profile.startWeight&&!weighed().length){const sd=profile.startDate||today();entries[sd]={...(entries[sd]||{}),date:sd,weight:profile.startWeight,upd:Date.now()};lsSave();cloudPushEntry(entries[sd])}
+  const lg=document.querySelector('#tab-log .card:last-of-type');if($('cloudCard').parentElement.id==='suCloudBox')lg.parentElement.insertBefore($('cloudCard'),lg);
+  if(!profile.setupV3){openSetup(false,4);return}
+  $('setup').classList.add('hidden');$('app').classList.remove('hidden');loadForm(today());renderAll();show('home');
+}
+
 /* =========== DÉMARRAGE =========== */
 function start(note){
   $('loading').classList.add('hidden');
@@ -1137,10 +1145,7 @@ function start(note){
   $('photoHint').textContent=mode==='db'&&!assets?'Photos indisponibles ici.':'La photo reste privée.';
   if(mode==='db'&&!assets)$('fPhoto').disabled=true;
   if(!profile.setupV2){openSetup(!profile.goal);return}
-  if(profile.startWeight&&!weighed().length){const sd=profile.startDate||today();entries[sd]={...(entries[sd]||{}),date:sd,weight:profile.startWeight,upd:Date.now()};lsSave();cloudPushEntry(entries[sd])}
-  if(!profile.setupV3){openSetup(false,4);return}
-  const lg=document.querySelector('#tab-log .card:last-of-type');if($('cloudCard').parentElement.id==='suCloudBox')lg.parentElement.insertBefore($('cloudCard'),lg);
-  $('app').classList.remove('hidden');loadForm(today());renderAll();show('home');
+  openApp();
 }
 setTimeout(checkUpdate,1500);
 function startLocal(){mode='local';const d=lsLoad();entries=d.entries||{};profile=d.profile||{};try{navigator.storage?.persist?.()}catch(e){}start('Données gardées sur ce téléphone'+(sb?', et en ligne si tu es connecté (Journal).':'.'));cloudStart()}
