@@ -358,7 +358,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 <div id="foodSheet" class="sheet hidden" role="dialog" aria-label="Ajouter un aliment">
   <div class="sheetIn">
     <div class="sheetTop"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="font-size:24px;text-transform:uppercase;margin:0" id="fsTitle">Ajouter</h2><button type="button" id="fsClose">Fermer</button></div>
-    <input id="fsQ" type="search" placeholder="Rechercher : riz, pomme, kebab…" autocomplete="off" style="margin-top:12px"></div>
+    <input id="fsQ" type="search" placeholder="Rechercher : riz, pomme, kebab…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" style="margin-top:12px"></div>
     <div class="g2" style="margin-top:12px">
       <button type="button" class="cta" id="photoBtn" style="min-height:56px;font-size:16px">Photo du<br>code-barres</button>
       <button type="button" id="scanBtn" style="min-height:56px;font-size:16px;border-color:var(--main);color:var(--main)">Scanner<br>en direct</button>
@@ -829,7 +829,7 @@ function paintItems(){
   live();autoSave();
 }
 let fsMeal='Matin',fsSel=null,fsQty=1,fsOnlineRes=[];
-function openFoods(k){fsMeal=k;$('fsTitle').textContent='Ajouter au '+MEAL_NAME[k];$('fsQ').value='';fsOnlineRes=[];$('fsOnlineMsg').textContent='';showList();$('foodSheet').classList.remove('hidden');fitSheet();document.body.style.overflow='hidden';setTimeout(()=>$('fsQ').focus(),50)}
+function openFoods(k){fsMeal=k;$('fsTitle').textContent='Ajouter au '+MEAL_NAME[k];$('fsQ').value='';fsLastQ='';fsOnlineRes=[];$('fsOnlineMsg').textContent='';showList();$('foodSheet').classList.remove('hidden');fitSheet();document.body.style.overflow='hidden';setTimeout(()=>$('fsQ').focus(),50)}
 function fitSheet(){const v=window.visualViewport,s=$('foodSheet');if(!v||!s)return;s.style.height=v.height+'px';s.style.top=v.offsetTop+'px'}
 try{visualViewport.addEventListener('resize',fitSheet);visualViewport.addEventListener('scroll',fitSheet)}catch(e){}
 function closeFoods(){document.body.style.overflow='';stopScan();$('scanBox').classList.add('hidden');$('foodSheet').classList.add('hidden')}
@@ -844,7 +844,7 @@ function showList(){
   $('fsList').innerHTML=(res.length||on.length)?on.map((f,i)=>btn(f,i,'o')).join('')+res.slice(0,60).map(f=>btn(f,allFoods().indexOf(f),'l')).join(''):'<p class="hint">Rien trouvé. Essaie un autre mot, cherche un produit du commerce, ou crée ton aliment.</p>';
 }
 function pickFood(f){
-  fsSel=f;fsQty=1;$('fsListBox').classList.add('hidden');$('fsPick').classList.remove('hidden');
+  try{$('fsQ').blur()}catch(e){}fsSel=f;fsQty=1;$('fsListBox').classList.add('hidden');$('fsPick').classList.remove('hidden');
   $('fpName').textContent=f.n;
   const grams=f.k100!=null;
   $('fpPortion').textContent=grams?nf(f.k100,0)+' kcal pour 100 g':'Portion : '+f.p+' · '+nf(f.k,0)+' kcal';
@@ -867,7 +867,7 @@ async function searchOnline(){
   try{const r=await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&json=1&page_size=15&fields=product_name,brands,nutriments,serving_quantity&search_terms='+encodeURIComponent(q));
     if(!r.ok)throw 0;const d=await r.json();
     fsOnlineRes=(d.products||[]).map(p=>({n:[p.product_name,p.brands&&String(p.brands).split(',')[0]].filter(Boolean).join(' · ').slice(0,60),p:'produit du commerce',k100:num(p.nutriments?.['energy-kcal_100g']),serving:num(p.serving_quantity)})).filter(p=>p.n&&p.k100!=null).slice(0,12);
-    $('fsOnlineMsg').textContent=fsOnlineRes.length?fsOnlineRes.length+' produits trouvés (valeurs pour 100 g).':'Aucun produit trouvé.';showList();
+    $('fsOnlineMsg').textContent=fsOnlineRes.length?fsOnlineRes.length+' produits trouvés (valeurs pour 100 g).':'Aucun produit trouvé.';if($('fsPick').classList.contains('hidden'))showList();
   }catch(e){$('fsOnlineMsg').textContent='Recherche en ligne impossible pour le moment.'}
 }
 document.addEventListener('click',e=>{
@@ -876,7 +876,8 @@ document.addEventListener('click',e=>{
   const p=e.target.closest('[data-pick]');if(p){const [s,i]=p.dataset.pick.split(':');pickFood(s==='o'?fsOnlineRes[i]:allFoods()[i]);return}
   const q=e.target.closest('#fpQty [data-q]');if(q){fsQty=Number(q.dataset.q);paintPick()}
 });
-$('fsQ').addEventListener('input',showList);
+let fsLastQ='';
+$('fsQ').addEventListener('input',()=>{const v=$('fsQ').value;if(v===fsLastQ)return;fsLastQ=v;showList()});
 $('fpGrams').addEventListener('input',paintPick);
 $('fsClose').addEventListener('click',closeFoods);
 $('foodSheet').addEventListener('click',e=>{if(e.target.id==='foodSheet')closeFoods()});
@@ -1367,7 +1368,7 @@ async function cloudStart(){
 }
 
 /* =========== MISE À JOUR DE L'APPLI =========== */
-const APP_VERSION='2026-12-20s';
+const APP_VERSION='2026-12-20t';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){const bar=document.createElement('button');bar.type='button';bar.textContent='Nouvelle version disponible : toucher pour mettre à jour';
