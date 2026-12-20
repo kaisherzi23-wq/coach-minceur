@@ -777,7 +777,7 @@ function paintItems(){
   for(const k of MEALS){const it=form.items[k]||[],sum=it.reduce((a,x)=>a+x.k,0);
     $('it'+k).innerHTML=it.map((x,i)=>`<div class="item"><span>${esc(x.n)}<small>${esc(x.p)}</small></span><b>${nf(x.k,0)}</b><button type="button" data-rmfood="${k}:${i}" aria-label="Retirer ${esc(x.n)}">✕</button></div>`).join('');
     const inp=$('fK'+k);if(it.length){inp.value=Math.round(sum);inp.readOnly=true}else inp.readOnly=false}
-  live();
+  live();autoSave();
 }
 let fsMeal='Matin',fsSel=null,fsQty=1,fsOnlineRes=[];
 function openFoods(k){fsMeal=k;$('fsTitle').textContent='Ajouter au '+MEAL_NAME[k];$('fsQ').value='';fsOnlineRes=[];$('fsOnlineMsg').textContent='';showList();$('foodSheet').classList.remove('hidden');setTimeout(()=>$('fsQ').focus(),50)}
@@ -808,7 +808,7 @@ function addPicked(){
   const f=fsSel;if(!f)return;const k=pickKcal();
   const p=f.k100!=null?(num($('fpGrams').value)||0)+' g':(fsQty===1?'':({0.5:'½',1.5:'1½'}[fsQty]||fsQty)+' × ')+f.p;
   (form.items[fsMeal]=form.items[fsMeal]||[]).push({n:f.n,p,k});
-  closeFoods();paintItems();$('saveMsg').textContent='Ajouté. Pense à enregistrer ta journée.';
+  closeFoods();paintItems();
 }
 async function searchOnline(){
   const q=$('fsQ').value.trim();if(q.length<2){$('fsOnlineMsg').textContent='Tape d\'abord le nom du produit.';return}
@@ -884,6 +884,7 @@ function live(){
   $('stT').textContent=$('fThoughts').value.trim()?'noté':'';
 }
 function loadForm(date){
+  clearTimeout(autoT);loadingForm=true;setTimeout(()=>{loadingForm=false},0);
   const e=entries[date]||{};
   $('fDate').value=date;
   $('fWeight').value=e.weight??'';$('fSteps').value=e.steps??'';$('fIn').value=e.kcalIn??'';{const kc=e.kcal||{};for(const k of ['Matin','Midi','Soir','Coll'])$('fK'+k).value=kc[k.toLowerCase()]??'';if(!e.kcal&&e.kcalIn)$('fKMatin').value='';}
@@ -916,17 +917,23 @@ async function onPhoto(){
     $('photoHint').textContent='Photo prête.';paintForm();
   }catch(e){$('photoHint').textContent='La photo n\'a pas pu être ajoutée.'}
 }
-async function onSave(){
+/* enregistrement automatique, 1,5 s après le dernier changement */
+let autoT=null,loadingForm=false;
+function autoSave(){if(loadingForm)return;clearTimeout(autoT);autoT=setTimeout(()=>onSave(true),1500)}
+async function onSave(quiet){
+  quiet=quiet===true;clearTimeout(autoT);
   const date=$('fDate').value||today(),wt=num($('fWeight').value);
-  if(wt&&(wt<30||wt>300)){$('saveMsg').textContent='Vérifie le poids saisi.';return}
-  if(num($('aMin').value))addSession();
+  if(wt&&(wt<30||wt>300)){if(!quiet)$('saveMsg').textContent='Vérifie le poids saisi.';return}
+  if(!quiet&&num($('aMin').value))addSession();
   const e={date,weight:wt,steps:num($('fSteps').value),kcalIn:mealK()??num($('fIn').value),items:form.items,kcal:{matin:num($('fKMatin').value),midi:num($('fKMidi').value),soir:num($('fKSoir').value),coll:num($('fKColl').value)},sessions:form.sessions,
     matin:$('fMatin').value.trim(),midi:$('fMidi').value.trim(),soir:$('fSoir').value.trim(),coll:$('fColl').value.trim(),why:form.why,
     sleep:num($('fSleep').value),water:form.water,energy:form.energy||null,mood:form.mood||null,
     thoughts:$('fThoughts').value.trim(),win:$('fWin').value.trim(),photoId:form.photoId,photoData:form.photoData,saved:entries[date]?.saved||Date.now()};
-  $('saveBtn').disabled=true;
+  if(!quiet)$('saveBtn').disabled=true;
   try{
-    await saveEntry(e);await renderAll();
+    await saveEntry(e);
+    if(quiet){$('saveMsg').textContent='Enregistré automatiquement à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'.';renderHome();return}
+    await renderAll();
     const p=plan(),b=burn(e,e.weight);
     $('saveMsg').textContent=e.weight&&p?.perWeek>0.05?'Bravo ! Ta courbe baisse de '+kg(p.perWeek)+' par semaine. Plan mis à jour.':
       'Enregistré : '+nf(b.total,0)+' kcal dépensées'+(e.steps>=(profile.stepsGoal||8000)?', objectif de pas atteint !':'.');
@@ -1213,7 +1220,8 @@ $('sessList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]')
 $('stepQuick').addEventListener('click',e=>{const b=e.target.closest('[data-steps]');if(b){$('fSteps').value=b.dataset.steps;live()}});
 $('wPlus').addEventListener('click',()=>{form.water=Math.min(20,form.water+1);paintForm()});
 $('wMinus').addEventListener('click',()=>{form.water=Math.max(0,form.water-1);paintForm()});
-$('tab-day').addEventListener('input',e=>{if(e.target.id==='fWeight')paintForm();else live()});
+$('tab-day').addEventListener('input',e=>{if(e.target.id==='fWeight')paintForm();else live();if(!['fDate','aMin','fPhoto'].includes(e.target.id))autoSave()});
+$('tab-day').addEventListener('click',e=>{if(e.target.closest('#whyChips button,#energy button,#mood button,#wPlus,#wMinus,#addSess,[data-rm],#stepQuick button'))autoSave()});
 $('fDate').addEventListener('change',()=>loadForm($('fDate').value||today()));
 $('fPhoto').addEventListener('change',onPhoto);
 $('saveBtn').addEventListener('click',onSave);
@@ -1298,7 +1306,7 @@ async function cloudStart(){
 }
 
 /* =========== MISE À JOUR DE L'APPLI =========== */
-const APP_VERSION='2026-12-20k';
+const APP_VERSION='2026-12-20l';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){const bar=document.createElement('button');bar.type='button';bar.textContent='Nouvelle version disponible : toucher pour mettre à jour';
