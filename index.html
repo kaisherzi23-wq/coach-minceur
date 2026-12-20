@@ -235,8 +235,16 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.scale button{padding:0}
 .step{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-items:center;text-align:center}.step b{font-family:'Barlow Condensed',system-ui,sans-serif;font-size:24px}
 .items{display:grid;gap:6px;margin-top:8px}.item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;background:var(--tile);border-radius:12px;padding:8px 10px;font-size:15px}.item small{display:block;color:var(--mute);font-size:13px}.item b{color:var(--main)}.item button{min-height:32px;padding:0 10px;font-size:13px}
-.addfood{width:100%;margin-top:8px;min-height:40px;border-style:dashed;color:var(--main)}
-.sheet{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:flex-end}.sheetIn{background:var(--card);width:100%;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.zone{margin:18px 0 0;font-family:'Barlow Condensed',system-ui,sans-serif;font-size:18px;font-weight:700;text-transform:uppercase;color:var(--mute);letter-spacing:.02em}
+.zone:first-child{margin-top:0}
+.mcards{display:grid;gap:12px;margin-top:8px}
+.mcard{background:var(--tile);border-radius:16px;padding:14px;border-left:5px solid var(--mc)}
+.mhead{display:flex;align-items:center;gap:8px}.mhead b{font-size:18px;color:var(--mc)}.mdot{width:10px;height:10px;border-radius:50%;background:var(--mc);flex:none}
+.mk{margin-left:auto;font-family:'Barlow Condensed',system-ui,sans-serif;font-size:22px;font-weight:700;color:var(--ink)}
+.mcard .items{margin-top:8px}.mcard .item{background:var(--card)}
+.mcard .item b{color:var(--ink)}
+.addfood{width:100%;margin-top:10px;min-height:44px;background:transparent;border:1.5px dashed var(--mc);color:var(--mc)}
+.sheet{position:fixed;left:0;right:0;top:0;height:100%;z-index:20;background:var(--card);display:flex}.sheetIn{width:100%;max-width:720px;margin:0 auto;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(14px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))}.sheetTop{position:sticky;top:calc(-14px - env(safe-area-inset-top));background:var(--card);padding-bottom:8px;z-index:1}
 .fres{display:grid;gap:4px;margin-top:10px}.fres button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;text-align:left;font-weight:500;min-height:52px;padding:8px 12px;background:var(--tile);border:0}.fres small{display:block;color:var(--mute);font-size:13px;font-weight:400}.fres b{color:var(--main)}
 .qty{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0}.qty button[aria-pressed=true]{background:var(--main);color:var(--onmain);border-color:var(--main)}
 .mealrow{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;align-items:start}.kc{text-align:center}.kin{text-align:center;font-weight:600;min-height:62px}
@@ -281,24 +289,40 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
     </div>
   </details>
 
-  <details class="sec">
+  <details class="sec" open>
     <summary><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11h16a8 8 0 0 1-16 0zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/></svg></span>Repas<span class="st" id="stM"></span></summary>
     <div class="in">
-      <div class="meal"><div class="mealrow"><label for="fMatin">Petit-déjeuner</label><label for="fKMatin" class="kc">kcal</label></div>
-        <div class="mealrow"><textarea id="fMatin" rows="2" placeholder="Note libre (facultatif)"></textarea><input id="fKMatin" class="kin" type="number" inputmode="numeric" min="0" step="10" placeholder="—"></div>
-        <div class="items" id="itMatin"></div><button type="button" class="addfood" data-meal="Matin">+ Ajouter un aliment</button></div>
-      <div class="meal" style="margin-top:14px"><div class="mealrow"><label for="fMidi">Déjeuner</label><label for="fKMidi" class="kc">kcal</label></div>
-        <div class="mealrow"><textarea id="fMidi" rows="2" placeholder="Note libre (facultatif)"></textarea><input id="fKMidi" class="kin" type="number" inputmode="numeric" min="0" step="10" placeholder="—"></div>
-        <div class="items" id="itMidi"></div><button type="button" class="addfood" data-meal="Midi">+ Ajouter un aliment</button></div>
-      <div class="meal" style="margin-top:14px"><div class="mealrow"><label for="fSoir">Dîner</label><label for="fKSoir" class="kc">kcal</label></div>
-        <div class="mealrow"><textarea id="fSoir" rows="2" placeholder="Note libre (facultatif)"></textarea><input id="fKSoir" class="kin" type="number" inputmode="numeric" min="0" step="10" placeholder="—"></div>
-        <div class="items" id="itSoir"></div><button type="button" class="addfood" data-meal="Soir">+ Ajouter un aliment</button></div>
-      <div class="meal" style="margin-top:14px"><div class="mealrow"><label for="fColl">Grignotages</label><label for="fKColl" class="kc">kcal</label></div>
-        <div class="mealrow"><textarea id="fColl" rows="2" placeholder="Note libre (facultatif)"></textarea><input id="fKColl" class="kin" type="number" inputmode="numeric" min="0" step="10" placeholder="—"></div>
-        <div class="items" id="itColl"></div><button type="button" class="addfood" data-meal="Coll">+ Ajouter un aliment</button></div>
-      <div class="budget" style="margin-top:14px"><span class="lab">Mangé aujourd'hui / à manger</span><div id="kTot">—</div><span class="hint" id="kLeft" style="display:block;margin:4px 0 0"></span></div>
+      <p class="zone">1 · Mon total du jour</p>
+      <div class="budget" style="margin-top:6px"><div id="kTot">—</div><span class="hint" id="kLeft" style="display:block;margin:4px 0 0"></span></div>
+      <p class="zone">2 · Mes repas</p>
+      <div class="mcards">
+        <div class="mcard" style="--mc:#FFC94D">
+          <div class="mhead"><span class="mdot"></span><b>Petit-déjeuner</b><span class="mk" id="mkMatin">0 kcal</span></div>
+          <div class="items" id="itMatin"></div>
+          <button type="button" class="addfood" data-meal="Matin">+ Ajouter au petit-déjeuner</button>
+          <textarea id="fMatin" class="hidden"></textarea><input id="fKMatin" type="hidden">
+        </div>
+        <div class="mcard" style="--mc:#38BDF8">
+          <div class="mhead"><span class="mdot"></span><b>Déjeuner</b><span class="mk" id="mkMidi">0 kcal</span></div>
+          <div class="items" id="itMidi"></div>
+          <button type="button" class="addfood" data-meal="Midi">+ Ajouter au déjeuner</button>
+          <textarea id="fMidi" class="hidden"></textarea><input id="fKMidi" type="hidden">
+        </div>
+        <div class="mcard" style="--mc:#B388FF">
+          <div class="mhead"><span class="mdot"></span><b>Dîner</b><span class="mk" id="mkSoir">0 kcal</span></div>
+          <div class="items" id="itSoir"></div>
+          <button type="button" class="addfood" data-meal="Soir">+ Ajouter au dîner</button>
+          <textarea id="fSoir" class="hidden"></textarea><input id="fKSoir" type="hidden">
+        </div>
+        <div class="mcard" style="--mc:#9A9AA2">
+          <div class="mhead"><span class="mdot"></span><b>Grignotages</b><span class="mk" id="mkColl">0 kcal</span></div>
+          <div class="items" id="itColl"></div>
+          <button type="button" class="addfood" data-meal="Coll">+ Ajouter au grignotage</button>
+          <textarea id="fColl" class="hidden"></textarea><input id="fKColl" type="hidden">
+        </div>
+      </div>
       <input id="fIn" type="hidden">
-      <p class="lab" style="margin-top:14px">J'ai surtout mangé par…</p>
+      <p class="zone">3 · Pourquoi j'ai mangé</p>
       <div class="chips" id="whyChips"></div>
     </div>
   </details>
@@ -333,7 +357,8 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 
 <div id="foodSheet" class="sheet hidden" role="dialog" aria-label="Ajouter un aliment">
   <div class="sheetIn">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="font-size:24px;text-transform:uppercase;margin:0" id="fsTitle">Ajouter</h2><button type="button" id="fsClose" aria-label="Fermer">✕</button></div>
+    <div class="sheetTop"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="font-size:24px;text-transform:uppercase;margin:0" id="fsTitle">Ajouter</h2><button type="button" id="fsClose">Fermer</button></div>
+    <input id="fsQ" type="search" placeholder="Rechercher : riz, pomme, kebab…" autocomplete="off" style="margin-top:12px"></div>
     <button type="button" class="cta" id="scanBtn" style="margin-top:12px;min-height:48px">Scanner un code-barres</button>
     <div id="scanBox" class="hidden" style="margin-top:12px">
       <div id="scanCam" style="width:100%;border-radius:14px;overflow:hidden;background:#000;min-height:220px"></div>
@@ -342,7 +367,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
       <input id="scanFile" type="file" accept="image/*" capture="environment" class="hidden">
       <div class="g2" style="margin-top:10px;grid-template-columns:minmax(0,1fr) auto"><input id="scanCode" inputmode="numeric" placeholder="ou tape le code (13 chiffres)" maxlength="14"><button type="button" id="scanGo">OK</button></div>
     </div>
-    <input id="fsQ" type="search" placeholder="Rechercher : riz, pomme, kebab…" autocomplete="off" style="margin-top:12px">
+
     <div id="fsPick" class="hidden" style="margin-top:12px">
       <div class="budget" style="margin-top:0"><b id="fpName" style="font-size:17px"></b><span class="hint" id="fpPortion" style="display:block;margin:2px 0 0"></span></div>
       <p class="lab" style="margin:12px 0 0">Quantité</p>
@@ -793,12 +818,14 @@ function mealK(){const v=MEALS.map(k=>num($('fK'+k).value));return v.some(x=>x!=
 function paintItems(){
   for(const k of MEALS){const it=form.items[k]||[],sum=it.reduce((a,x)=>a+x.k,0);
     $('it'+k).innerHTML=it.map((x,i)=>`<div class="item"><span>${esc(x.n)}<small>${esc(x.p)}</small></span><b>${nf(x.k,0)}</b><button type="button" data-rmfood="${k}:${i}" aria-label="Retirer ${esc(x.n)}">✕</button></div>`).join('');
-    const inp=$('fK'+k);if(it.length){inp.value=Math.round(sum);inp.readOnly=true}else inp.readOnly=false}
+    const inp=$('fK'+k);if(Array.isArray(form.items[k]))inp.value=it.length?Math.round(sum):'';$('mk'+k).textContent=nf(Math.round(it.length?sum:(num(inp.value)||0)),0)+' kcal'}
   live();autoSave();
 }
 let fsMeal='Matin',fsSel=null,fsQty=1,fsOnlineRes=[];
-function openFoods(k){fsMeal=k;$('fsTitle').textContent='Ajouter au '+MEAL_NAME[k];$('fsQ').value='';fsOnlineRes=[];$('fsOnlineMsg').textContent='';showList();$('foodSheet').classList.remove('hidden');setTimeout(()=>$('fsQ').focus(),50)}
-function closeFoods(){stopScan();$('scanBox').classList.add('hidden');$('foodSheet').classList.add('hidden')}
+function openFoods(k){fsMeal=k;$('fsTitle').textContent='Ajouter au '+MEAL_NAME[k];$('fsQ').value='';fsOnlineRes=[];$('fsOnlineMsg').textContent='';showList();$('foodSheet').classList.remove('hidden');fitSheet();document.body.style.overflow='hidden';setTimeout(()=>$('fsQ').focus(),50)}
+function fitSheet(){const v=window.visualViewport,s=$('foodSheet');if(!v||!s)return;s.style.height=v.height+'px';s.style.top=v.offsetTop+'px'}
+try{visualViewport.addEventListener('resize',fitSheet);visualViewport.addEventListener('scroll',fitSheet)}catch(e){}
+function closeFoods(){document.body.style.overflow='';stopScan();$('scanBox').classList.add('hidden');$('foodSheet').classList.add('hidden')}
 function allFoods(){return [...(profile.customFoods||[]).map(f=>({...f,c:'Mes aliments'})),...FOODS]}
 function showList(){
   $('fsPick').classList.add('hidden');$('fsListBox').classList.remove('hidden');
@@ -892,11 +919,11 @@ $('fcSave').addEventListener('click',async()=>{
 function live(){
   const d=draft(),b=burn(d,d.weight),tot=mealK();
   {const tg=eatTarget(d,d.weight);$('kTot').innerHTML=tg!=null?eatBar(tot||0,tg):(tot==null?'—':nf(tot,0)+' kcal')}
-  $('kLeft').textContent=tot==null?'Ajoute tes aliments : le total se fait tout seul.':'';
+  $('kLeft').textContent=tot==null?'Ajoute tes aliments dans tes repas : le total se fait tout seul.':'';
   $('liveK').textContent=nf(b.total,0)+' kcal';
   $('stW').textContent=d.weight?kg(d.weight):'';
   $('stS').textContent=[d.steps?nf(d.steps,0)+' pas':'',d.sessions.length?d.sessions.length+' séance'+(d.sessions.length>1?'s':''):''].filter(Boolean).join(' · ');
-  const meals=['fMatin','fMidi','fSoir','fColl'].filter(i=>$(i).value.trim()).length;$('stM').textContent=meals?meals+'/4':'';
+  {const t=mealK();$('stM').textContent=t?nf(t,0)+' kcal':''}
   $('stF').textContent=num($('fSleep').value)?nf(num($('fSleep').value))+' h':'';
   $('stT').textContent=$('fThoughts').value.trim()?'noté':'';
 }
@@ -1321,7 +1348,7 @@ async function cloudStart(){
 }
 
 /* =========== MISE À JOUR DE L'APPLI =========== */
-const APP_VERSION='2026-12-20n';
+const APP_VERSION='2026-12-20p';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){const bar=document.createElement('button');bar.type='button';bar.textContent='Nouvelle version disponible : toucher pour mettre à jour';
