@@ -355,7 +355,9 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
       <p class="hint" id="fsOnlineMsg"></p>
       <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600;color:var(--main)">+ Créer mon aliment</summary>
         <label for="fcName" style="margin-top:10px">Nom</label><input id="fcName" maxlength="40">
-        <div class="g2" style="margin-top:10px"><div><label for="fcPortion">Portion</label><input id="fcPortion" maxlength="30" placeholder="1 bol"></div><div><label for="fcK">kcal</label><input id="fcK" type="number" inputmode="numeric" min="0"></div></div>
+        <p class="hint" style="margin:8px 0 0">Remplis <b>soit</b> les kcal d'une portion, <b>soit</b> les kcal pour 100 g lus sur l'étiquette (tableau nutritionnel).</p>
+        <div class="g2" style="margin-top:10px"><div><label for="fcPortion">Portion</label><input id="fcPortion" maxlength="30" placeholder="1 bol"></div><div><label for="fcK">kcal de la portion</label><input id="fcK" type="number" inputmode="numeric" min="0"></div></div>
+        <div class="g2" style="margin-top:10px"><div><label for="fc100">ou kcal pour 100 g</label><input id="fc100" type="number" inputmode="numeric" min="0"></div><div><label for="fcG">Poids de la boîte (g)</label><input id="fcG" type="number" inputmode="numeric" min="0" placeholder="400"></div></div>
         <button type="button" id="fcSave" style="width:100%;margin-top:10px">Enregistrer et ajouter</button>
       </details>
       <p class="hint">Valeurs moyennes, à titre indicatif.</p>
@@ -849,10 +851,10 @@ async function lookupCode(code){
 const FMTS=()=>window.Html5QrcodeSupportedFormats?[Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,Html5QrcodeSupportedFormats.UPC_A,Html5QrcodeSupportedFormats.UPC_E]:undefined;
 $('scanBtn').addEventListener('click',async()=>{
   $('scanBox').classList.remove('hidden');$('fsListBox').classList.add('hidden');$('fsPick').classList.add('hidden');$('scanMsg').textContent='Ouverture de la caméra…';
-  try{await loadQr();await stopScan();qr=new Html5Qrcode('scanCam',{formatsToSupport:FMTS(),verbose:false});
+  try{await loadQr();await stopScan();qr=new Html5Qrcode('scanCam',{formatsToSupport:FMTS(),verbose:false,experimentalFeatures:{useBarCodeDetectorIfSupported:true}});
     let done=false;
-    await qr.start({facingMode:'environment'},{fps:10,qrbox:(w,h)=>({width:Math.min(w*0.9,320),height:Math.min(h*0.5,140)})},txt=>{if(done)return;done=true;try{navigator.vibrate?.(60)}catch(e){}lookupCode(txt)},()=>{});
-    $('scanMsg').textContent='Vise le code-barres du produit, bien à plat et éclairé.';
+    await qr.start({facingMode:'environment'},{fps:15,disableFlip:true,qrbox:(w,h)=>({width:Math.floor(w*0.92),height:Math.floor(Math.min(h*0.6,220))}),videoConstraints:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080},advanced:[{focusMode:'continuous'}]}},txt=>{if(done)return;done=true;try{navigator.vibrate?.(60)}catch(e){}lookupCode(txt)},()=>{});
+    $('scanMsg').textContent='Tiens le téléphone à 15-20 cm, code-barres à l\'horizontale, bien éclairé. Si rien ne se passe après quelques secondes, utilise « Prendre une photo ».';
   }catch(e){$('scanMsg').textContent='Caméra indisponible. Autorise la caméra pour Safari, ou utilise « Prendre une photo ».'}
 });
 $('scanStop').addEventListener('click',async()=>{await stopScan();$('scanBox').classList.add('hidden');showList()});
@@ -863,11 +865,12 @@ $('scanFile').addEventListener('change',async()=>{const f=$('scanFile').files[0]
   $('scanFile').value='';
 });
 $('fcSave').addEventListener('click',async()=>{
-  const n=$('fcName').value.trim(),k=num($('fcK').value);if(!n||k==null){$('fsOnlineMsg').textContent='Indique un nom et les kcal.';return}
-  const f={n,p:$('fcPortion').value.trim()||'1 portion',k:Math.round(k)};
+  const n=$('fcName').value.trim(),k=num($('fcK').value),k100=num($('fc100').value),g=num($('fcG').value);
+  if(!n||(k==null&&k100==null)){$('fsOnlineMsg').textContent='Indique un nom et les kcal (de la portion ou pour 100 g).';return}
+  const f=k100!=null?{n,p:'étiquette',k100:Math.round(k100),serving:g||100}:{n,p:$('fcPortion').value.trim()||'1 portion',k:Math.round(k)};
   profile.customFoods=[f,...(profile.customFoods||[]).filter(x=>norm(x.n)!==norm(n))].slice(0,100);
   try{await saveProfile()}catch(e){}
-  $('fcName').value='';$('fcPortion').value='';$('fcK').value='';pickFood(f);
+  $('fcName').value='';$('fcPortion').value='';$('fcK').value='';$('fc100').value='';$('fcG').value='';pickFood(f);
 });
 function live(){
   const d=draft(),b=burn(d,d.weight),tot=mealK();
@@ -1295,7 +1298,7 @@ async function cloudStart(){
 }
 
 /* =========== MISE À JOUR DE L'APPLI =========== */
-const APP_VERSION='2026-12-20j';
+const APP_VERSION='2026-12-20k';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){const bar=document.createElement('button');bar.type='button';bar.textContent='Nouvelle version disponible : toucher pour mettre à jour';
